@@ -19,7 +19,7 @@ window.PROJECTS_CONFIG = {
           readme: "https://github.com/rishi-blueteam/High-Fidelity-Televisory-Emulation-Behavioral-Analysis/blob/main/README.md" },
 
           { id: "windows-soc-kingphisher-man", category: "soc-home-lab", featured: true,
-          title: "The KingPhisher-Man V 1.0", skills: ["Phishing Analysis", "Email Security", "Automation"],
+          title: "The KingPhisher-Man V 2.0", skills: ["Phishing Analysis", "Email Security", "Automation"],
           summary: "KingPhisher-Man is a phishing detection and email analysis project that simulates phishing email delivery, performs automated email security analysis, and supports SOC-style investigation and response workflows.",
           image: "https://github.com/rishi-blueteam/The-KingPhisher-Man/blob/main/Kingfisher-Man.png",
           github: "https://github.com/rishi-blueteam/The-KingPhisher-Man",
@@ -35,7 +35,7 @@ window.PROJECTS_CONFIG = {
           { id: "wazuh-lab", category: "soc-home-lab", featured: false,
           title: "Wazuh Windows Endpoint Monitoring", skills: ["Wazuh", "Windows Events", "File Integrity Monitoring"],
           summary: "Built a virtualized SOC home lab using Wazuh to monitor a Windows endpoint, investigate authentication failures, and detect unauthorized file modifications through centralized security monitoring.",
-          image: "https://github.com/rishi-blueteam/Windows-Endpoint-Monitoring-Wazuh-/blob/main/SOC-Home-Lab-Images/image-1.png",
+          image: "https://github.com/rishi-blueteam/Windows-Endpoint-Monitoring-Wazuh-/blob/main/SOC-Home-Lab-Images/Windows%20Wazuh%20Agent%20Deployment.png",
           github: "https://github.com/rishi-blueteam/SOC_Home_Lab",
           readme: "https://github.com/rishi-blueteam/SOC_Home_Lab/blob/main/README.md" },
 
