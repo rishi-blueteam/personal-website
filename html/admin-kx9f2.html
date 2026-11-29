@@ -425,9 +425,17 @@
             }
 
             function parseConfig(text, varName) {
-                const m = text.match(new RegExp("window\\\\." + varName + "\\\\s*=\\\\s*(\\\\{[\\\\s\\\\S]*?\\\\});", "m"));
-                if (!m) throw new Error("Could not find " + varName + " in file");
-                return Function("return " + m[1])();
+                // Evaluate the real file so formatting/comments/line endings don't matter.
+                // The file assigns `window.<VAR> = {...};` — give it a window and read it back.
+                const sandbox = { window: {} };
+                try {
+                    Function("window", text)(sandbox.window);
+                } catch (e) {
+                    throw new Error("Could not parse " + varName + ": " + e.message);
+                }
+                const cfg = sandbox.window[varName];
+                if (!cfg) throw new Error("Could not find " + varName + " in file (file may be empty or not yet created)");
+                return cfg;
             }
 
             function serializeConfig(obj, varName) {
@@ -486,19 +494,32 @@
             $("#signoutBtn").addEventListener("click", showLogin);
 
             /* ---------- load all catalogs ---------- */
+            async function loadOne(file, varName, notes) {
+                try {
+                    const d = await readFile(file);
+                    return parseConfig(d.content, varName);
+                } catch (e) {
+                    notes.push(file + " — " + e.message);
+                    return null;   // unavailable: saving is blocked so we never clobber it
+                }
+            }
+
             async function loadAll() {
                 statusBar("Loading catalogs...", "warn");
                 try {
+                    const notes = [];
                     const [s, p, w] = await Promise.all([
-                        readFile(FILES.skills),
-                        readFile(FILES.projects),
-                        readFile(FILES.writeups),
+                        loadOne(FILES.skills, "SKILLS_CONFIG", notes),
+                        loadOne(FILES.projects, "PROJECTS_CONFIG", notes),
+                        loadOne(FILES.writeups, "WRITEUPS_CONFIG", notes),
                     ]);
-                    skillsCfg = parseConfig(s.content, "SKILLS_CONFIG");
-                    projectsCfg = parseConfig(p.content, "PROJECTS_CONFIG");
-                    writeupsCfg = parseConfig(w.content, "WRITEUPS_CONFIG");
+                    skillsCfg = s; projectsCfg = p; writeupsCfg = w;
                     renderSkills(); renderProjects(); renderWriteups();
-                    statusBar("Loaded " + skillsCfg.skills.length + " skills, " + projectsCfg.items.length + " projects, " + writeupsCfg.items.length + " writeups", "ok");
+                    const counts = (skillsCfg ? skillsCfg.skills.length : "?") + " skills, " +
+                                   (projectsCfg ? projectsCfg.items.length : "?") + " projects, " +
+                                   (writeupsCfg ? writeupsCfg.items.length : "?") + " writeups";
+                    if (notes.length) statusBar("Loaded " + counts + " — NOT loaded: " + notes.join(" | ") + " (saving disabled for those until fixed)", "err");
+                    else statusBar("Loaded " + counts, "ok");
                 } catch (e) {
                     statusBar("Load failed: " + e.message, "err");
                     toast(e.message, "err");

@@ -668,7 +668,7 @@
                 p.classList.remove("hidden");
             }
 
-            $("#skillForm input, #skillForm select").forEach(input => {
+            $$("#skillForm input, #skillForm select").forEach(input => {
                 input.addEventListener("input", () => {
                     const sk = skillFromForm($("#skillForm"));
                     if (sk.title) previewSkill(sk); else $("#skillPreview").classList.add("hidden");
@@ -746,7 +746,7 @@
                 p.classList.remove("hidden");
             }
 
-            $("#projectForm input, #projectForm select, #projectForm textarea, #projectForm input[type=checkbox]").forEach(input => {
+            $$("#projectForm input, #projectForm select, #projectForm textarea, #projectForm input[type=checkbox]").forEach(input => {
                 input.addEventListener("input", () => {
                     const pr = projectFromForm($("#projectForm"));
                     if (pr.title) previewProject(pr); else $("#projectPreview").classList.add("hidden");
@@ -832,7 +832,7 @@
                 p.classList.remove("hidden");
             }
 
-            $("#writeupForm input, #writeupForm select, #writeupForm textarea").forEach(input => {
+            $$("#writeupForm input, #writeupForm select, #writeupForm textarea").forEach(input => {
                 input.addEventListener("input", () => {
                     const wr = writeupFromForm($("#writeupForm"));
                     if (wr.title) previewWriteup(wr); else $("#writeupPreview").classList.add("hidden");
