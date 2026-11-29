@@ -3,18 +3,19 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Admin | R_Secops</title>
+    <title>Admin Console | R_Secops</title>
     <style>
         :root {
             --bg: #050505; --fg: #e8e8e8; --muted: #888; --accent: #00e85b;
             --card: #0d0d0d; --border: #222; --focus: #00e85b;
             --danger: #ff4444; --warn: #ffaa00;
+            --preview-bg: #0a0a0a;
         }
         * { box-sizing: border-box; }
         body { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--bg); color: var(--fg); line-height: 1.6; }
         a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
-        .wrap { max-width: 1000px; margin: 0 auto; padding: 24px 16px; }
-        h1 { font-size: 1.6rem; margin: 0 0 8px; letter-spacing: .5px; }
+        .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+        h1 { font-size: 1.5rem; margin: 0 0 8px; letter-spacing: .5px; }
         .subtitle { color: var(--muted); margin-bottom: 24px; }
         .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
         .card h2 { margin: 0 0 12px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
@@ -64,6 +65,26 @@
         .login-box .subtitle { margin-bottom: 24px; }
         .login-box input { margin-bottom: 16px; }
         .footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: .75rem; }
+
+        /* ---------- EDIT STATE ---------- */
+        .edit-mode { border: 2px solid var(--accent); border-radius: 8px; padding: 16px; margin-bottom: 16px; background: #0b0b0b; }
+        .edit-mode h3 { margin-top: 0; font-size: 1rem; color: var(--accent); }
+        .edit-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+        /* ---------- PREVIEW ---------- */
+        .preview-card { background: var(--preview-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+        .preview-skill { border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; background: var(--card); }
+        .preview-skill h4 { margin: 0 0 10px; font-size: 1rem; }
+        .preview-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .preview-tags span { background: #00e85b; color: #000; border-radius: 12px; padding: 3px 8px; font-size: .75rem; font-weight: 600; }
+        .preview-project { border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; background: var(--card); }
+        .preview-project h4 { margin: 0 0 10px; font-size: 1rem; }
+        .preview-meta { font-size: .75rem; color: var(--muted); margin-bottom: 8px; }
+        .preview-writeup { border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; background: var(--card); }
+        .preview-writeup h4 { margin: 0 0 10px; font-size: 1rem; }
+
+        /* Icon artwork reused in preview */
+        .icon-svg { width: 24px; height: 24px; display: inline-block; vertical-align: middle; margin-right: 8px; }
     </style>
 </head>
 <body>
@@ -130,7 +151,46 @@
                             <button type="submit" class="btn btn-primary">Add Skill</button>
                         </div>
                     </form>
+                    <div id="skillPreview" class="preview-card hidden"></div>
                 </div>
+
+                <div class="card edit-mode hidden" id="skillEditWrap">
+                    <h3 id="skillEditTitle">Edit Skill</h3>
+                    <form id="skillEditForm" class="form-grid">
+                        <input type="hidden" name="idx">
+                        <div class="row">
+                            <div><label>Title</label><input name="title" required></div>
+                            <div><label>Description</label><input name="desc"></div>
+                        </div>
+                        <div class="row">
+                            <div><label>Pill skills (comma-separated)</label><input name="skills"></div>
+                        </div>
+                        <div class="row">
+                            <div>
+                                <label>Icon</label><select name="icon">
+                                    <option value="code">code</option><option value="network">network</option><option value="shield">shield</option>
+                                    <option value="wrench">wrench</option><option value="layers">layers</option><option value="chat">chat</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Mark</label><select name="mark">
+                                    <option value="code">code</option><option value="network">network</option><option value="radar">radar</option>
+                                    <option value="monitor">monitor</option><option value="columns">columns</option><option value="people">people</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div><label>Link</label><input name="link"></div>
+                            <div><label>Link Label</label><input name="linkLabel"></div>
+                        </div>
+                        <div class="edit-actions">
+                            <button type="submit" class="btn btn-primary">Update Skill</button>
+                            <button type="button" class="btn btn-ghost" id="skillEditCancel">Cancel</button>
+                        </div>
+                    </form>
+                    <div id="skillEditPreview" class="preview-card"></div>
+                </div>
+
                 <div class="card">
                     <h2>Existing Skills</h2>
                     <ul class="list" id="skillsList"></ul>
@@ -175,7 +235,38 @@
                             <button type="submit" class="btn btn-primary">Add Project</button>
                         </div>
                     </form>
+                    <div id="projectPreview" class="preview-card hidden"></div>
                 </div>
+
+                <div class="card edit-mode hidden" id="projectEditWrap">
+                    <h3 id="projectEditTitle">Edit Project</h3>
+                    <form id="projectEditForm" class="form-grid">
+                        <input type="hidden" name="idx">
+                        <div class="row">
+                            <div><label>ID</label><input name="id" required></div>
+                            <div><label>Category</label><select name="category">
+                                <option value="threat-analysis">Threat Analysis</option>
+                                <option value="soc-home-lab">SOC Home Lab</option>
+                                <option value="extra-projects">Extra Projects</option>
+                                <option value="security-plus-labs">Security+ Labs</option>
+                            </select></div>
+                        </div>
+                        <div class="row">
+                            <div><label>Title</label><input name="title" required></div>
+                            <div><label>Featured</label><div class="checkbox"><input type="checkbox" name="featured"><span>Featured</span></div></div>
+                        </div>
+                        <div class="row"><div style="width:100%"><label>Summary</label><textarea name="summary" required></textarea></div></div>
+                        <div class="row"><div><label>Skills</label><input name="skills"></div></div>
+                        <div class="row"><div><label>Image URL</label><input name="image"></div><div><label>GitHub URL</label><input name="github"></div></div>
+                        <div class="row"><div><label>Readme URL</label><input name="readme"></div></div>
+                        <div class="edit-actions">
+                            <button type="submit" class="btn btn-primary">Update Project</button>
+                            <button type="button" class="btn btn-ghost" id="projectEditCancel">Cancel</button>
+                        </div>
+                    </form>
+                    <div id="projectEditPreview" class="preview-card"></div>
+                </div>
+
                 <div class="card">
                     <h2>Existing Projects</h2>
                     <ul class="list" id="projectsList"></ul>
@@ -216,11 +307,9 @@
                         <fieldset style="border:1px solid var(--border); border-radius:6px; padding:12px; margin-bottom:12px;">
                             <legend style="font-size:.8rem; color:var(--muted); padding:0 6px;">Content source (exactly one)</legend>
                             <div class="row">
-                                <div style="flex:1 1 100%">
-                                    <label><input type="radio" name="sourceType" value="readme" checked> GitHub readme/blob URL (converted to raw)</label>
-                                </div>
-                                <div style="flex:1 1 100%"><label><input type="radio" name="sourceType" value="path"> Local markdown path (relative to basePath)</label></div>
-                                <div style="flex:1 1 100%"><label><input type="radio" name="sourceType" value="url"> External article URL (opens in new tab)</label></div>
+                                <div style="flex:1 1 100%"><label><input type="radio" name="sourceType" value="readme" checked> GitHub readme/blob URL</label></div>
+                                <div style="flex:1 1 100%"><label><input type="radio" name="sourceType" value="path"> Local markdown path</label></div>
+                                <div style="flex:1 1 100%"><label><input type="radio" name="sourceType" value="url"> External article URL</label></div>
                             </div>
                             <div class="row">
                                 <div style="width:100%"><label>Value</label><input name="sourceValue" required placeholder="https://github.com/.../blob/main/.../report.md"></div>
@@ -230,7 +319,38 @@
                             <button type="submit" class="btn btn-primary">Add Writeup</button>
                         </div>
                     </form>
+                    <div id="writeupPreview" class="preview-card hidden"></div>
                 </div>
+
+                <div class="card edit-mode hidden" id="writeupEditWrap">
+                    <h3 id="writeupEditTitle">Edit Writeup</h3>
+                    <form id="writeupEditForm" class="form-grid">
+                        <input type="hidden" name="idx">
+                        <div class="row">
+                            <div><label>ID</label><input name="id" required></div>
+                            <div><label>Category</label><select name="category">
+                                <option value="challenges">Challenges</option>
+                                <option value="ctf">CTFs</option>
+                                <option value="soc-simulator">SOC Simulator</option>
+                                <option value="articles">Articles</option>
+                            </select></div>
+                        </div>
+                        <div class="row">
+                            <div><label>Title</label><input name="title" required></div>
+                            <div><label>Platform</label><input name="platform"></div>
+                        </div>
+                        <div class="row"><div><label>Date</label><input name="date"></div><div><label>Tags</label><input name="tags"></div></div>
+                        <div class="row"><div style="width:100%"><label>Summary</label><textarea name="summary" required></textarea></div></div>
+                        <div class="row"><div><label>Thumbnail</label><input name="thumbnail"></div><div><label>Source Value</label><input name="sourceValue"></div></div>
+                        <div class="row"><div><label>Source Type</label><select name="sourceType"><option value="readme">readme</option><option value="path">path</option><option value="url">url</option></select></div></div>
+                        <div class="edit-actions">
+                            <button type="submit" class="btn btn-primary">Update Writeup</button>
+                            <button type="button" class="btn btn-ghost" id="writeupEditCancel">Cancel</button>
+                        </div>
+                    </form>
+                    <div id="writeupEditPreview" class="preview-card"></div>
+                </div>
+
                 <div class="card">
                     <h2>Existing Writeups</h2>
                     <ul class="list" id="writeupsList"></ul>
@@ -246,11 +366,8 @@
 
     <script>
         /* ================================================================
-           HIDDEN ADMIN CONSOLE
-           - Loads data from GitHub via Vercel /api/admin?token=...&file=...
-           - Saves commit directly to the repo (allowed files only)
-           - Session token stored in sessionStorage (survives refresh)
-           ================================================================ */
+           HIDDEN ADMIN CONSOLE with preview & improved edit UX
+        ================================================================ */
         (function () {
             const API = "/api/admin";
             const FILES = {
@@ -259,7 +376,6 @@
                 writeups: "js/writeups-data.js",
             };
 
-            /* ---------- tiny helpers ---------- */
             const $ = (sel, ctx = document) => ctx.querySelector(sel);
             const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
             const el = (tag, attrs = {}, ...kids) => {
@@ -279,12 +395,10 @@
                 if (msg) b.append(el("div", { class: "status " + type }, msg));
             };
 
-            /* ---------- session token handling ---------- */
             function getToken() { return sessionStorage.getItem("admin_token"); }
             function setToken(t) { sessionStorage.setItem("admin_token", t); }
             function clearToken() { sessionStorage.removeItem("admin_token"); }
 
-            /* ---------- API calls ---------- */
             async function api(path, opts = {}) {
                 const token = getToken();
                 if (!token) throw new Error("Not authenticated");
@@ -298,7 +412,7 @@
                     if (res.status === 401) { clearToken(); showLogin(); }
                     throw new Error(data.error || "Request failed (" + res.status + ")");
                 }
-                if (data.token) setToken(data.token); // sliding window: server returns fresh token
+                if (data.token) setToken(data.token);
                 return data;
             }
 
@@ -307,15 +421,11 @@
             }
 
             async function writeFile(file, content, message) {
-                return api("", {
-                    method: "POST",
-                    body: JSON.stringify({ file, content, message }),
-                });
+                return api("", { method: "POST", body: JSON.stringify({ file, content, message }) });
             }
 
-            /* ---------- parsers / serializers (match exact repo format) ---------- */
             function parseConfig(text, varName) {
-                const m = text.match(new RegExp("window\\." + varName + "\\s*=\\s*(\\{[\\s\\S]*?\\});", "m"));
+                const m = text.match(new RegExp("window\\\\." + varName + "\\\\s*=\\\\s*(\\\\{[\\\\s\\\\S]*?\\\\});", "m"));
                 if (!m) throw new Error("Could not find " + varName + " in file");
                 return Function("return " + m[1])();
             }
@@ -345,14 +455,11 @@
                     showAdmin();
                     await loadAll();
                     toast("Signed in");
-                } catch (e) {
-                    toast(e.message, "err");
-                } finally {
+                } catch (e) { toast(e.message, "err"); } finally {
                     $("#loginBtn").disabled = false; $("#loginBtn").textContent = "Sign in";
                 }
             });
             $("#secretInput").addEventListener("keydown", e => { if (e.key === "Enter") $("#loginBtn").click(); });
-            $("#signoutBtn").addEventListener("click", showLogin);
 
             function showAdmin() {
                 $("#loginView").classList.add("hidden");
@@ -375,6 +482,9 @@
                 });
             });
 
+            /* ---------- signout ---------- */
+            $("#signoutBtn").addEventListener("click", showLogin);
+
             /* ---------- load all catalogs ---------- */
             async function loadAll() {
                 statusBar("Loading catalogs...", "warn");
@@ -395,6 +505,36 @@
                 }
             }
 
+            /* ---------- helpers ---------- */
+            const ICON_NAMES = ["code","network","shield","wrench","layers","chat"];
+
+            function skillHtml(sk) {
+                return `
+                <div class="preview-skill">
+                    <h4>${sk.title}</h4>
+                    <div class="preview-tags">${sk.skills.map(s => '<span>' + s + '</span>').join('')}</div>
+                </div>`;
+            }
+
+            function projectHtml(pr) {
+                return `
+                <div class="preview-project">
+                    <h4>${pr.title}</h4>
+                    <div class="preview-meta">${pr.category} • ${pr.id} • ${pr.skills.join(', ')}</div>
+                    <div>${pr.summary}</div>
+                </div>`;
+            }
+
+            function writeupHtml(wr) {
+                const src = wr.path ? "path" : (wr.url ? "url" : "readme");
+                return `
+                <div class="preview-writeup">
+                    <h4>${wr.title}</h4>
+                    <div class="preview-meta">${wr.category} • ${wr.platform} • ${src}</div>
+                    <div>${wr.summary}</div>
+                </div>`;
+            }
+
             /* ---------- render lists ---------- */
             function renderSkills() {
                 const ul = $("#skillsList");
@@ -405,7 +545,7 @@
                     const li = el("li",
                         el("div", { class: "item-info" },
                             el("div", { class: "item-title" }, sk.title),
-                            el("div", { class: "item-meta" }, sk.skills.join(", ") + "  •  icon: " + sk.icon + " / mark: " + sk.mark)
+                            el("div", { class: "item-meta" }, sk.skills.join(", ") + "  •  index: " + idx)
                         ),
                         el("div", { class: "item-actions" },
                             el("button", { class: "btn btn-ghost", title: "Edit" }, "Edit"),
@@ -427,7 +567,7 @@
                     const li = el("li",
                         el("div", { class: "item-info" },
                             el("div", { class: "item-title" }, pr.title + (pr.featured ? " ⭐" : "")),
-                            el("div", { class: "item-meta" }, pr.category + "  •  id: " + pr.id)
+                            el("div", { class: "item-meta" }, pr.category + "  •  id: " + pr.id + "  •  index: " + idx)
                         ),
                         el("div", { class: "item-actions" },
                             el("button", { class: "btn btn-ghost" }, "Edit"),
@@ -450,7 +590,7 @@
                     const li = el("li",
                         el("div", { class: "item-info" },
                             el("div", { class: "item-title" }, wr.title),
-                            el("div", { class: "item-meta" }, wr.category + "  •  " + wr.platform + "  •  " + src + "  •  id: " + wr.id)
+                            el("div", { class: "item-meta" }, wr.category + "  •  " + wr.platform + "  •  " + src + "  •  index: " + idx)
                         ),
                         el("div", { class: "item-actions" },
                             el("button", { class: "btn btn-ghost" }, "Edit"),
@@ -497,18 +637,49 @@
                 if (!sk.title) return toast("Title required", "err");
                 skillsCfg.skills.push(sk);
                 e.target.reset();
+                $("#skillPreview").classList.add("hidden");
                 await save("skills", skillsCfg, "SKILLS_CONFIG", "[admin] add skill: " + sk.title);
+            });
+
+            function previewSkill(sk) {
+                const p = $("#skillPreview");
+                p.innerHTML = skillHtml(sk);
+                p.classList.remove("hidden");
+            }
+
+            $("#skillForm input, #skillForm select").forEach(input => {
+                input.addEventListener("input", () => {
+                    const sk = skillFromForm($("#skillForm"));
+                    if (sk.title) previewSkill(sk); else $("#skillPreview").classList.add("hidden");
+                });
             });
 
             function editSkill(idx) {
                 const sk = skillsCfg.skills[idx];
-                const f = $("#skillForm");
+                const f = $("#skillEditForm");
+                f.idx.value = idx;
                 f.title.value = sk.title; f.desc.value = sk.desc; f.skills.value = sk.skills.join(", ");
                 f.icon.value = sk.icon; f.mark.value = sk.mark; f.link.value = sk.link; f.linkLabel.value = sk.linkLabel;
-                f.dataset.editIdx = idx;
-                f.querySelector("button[type=submit]").textContent = "Update Skill";
+                $("#skillEditTitle").textContent = "Edit Skill: " + sk.title;
+                $("#skillEditWrap").classList.remove("hidden");
+                $("#skillEditPreview").innerHTML = skillHtml(sk);
                 $$(".tab")[0].click();
             }
+
+            $("#skillEditCancel").addEventListener("click", () => {
+                $("#skillEditWrap").classList.add("hidden");
+            });
+
+            $("#skillEditForm").addEventListener("submit", async e => {
+                e.preventDefault();
+                const idx = Number(e.target.idx.value);
+                const sk = skillFromForm(e.target);
+                if (!sk.title) return toast("Title required", "err");
+                skillsCfg.skills[idx] = sk;
+                e.target.reset();
+                $("#skillEditWrap").classList.add("hidden");
+                await save("skills", skillsCfg, "SKILLS_CONFIG", "[admin] update skill: " + sk.title);
+            });
 
             function deleteSkill(idx) {
                 if (!confirm("Delete this skill?")) return;
@@ -535,30 +706,60 @@
                 e.preventDefault();
                 const pr = projectFromForm(e.target);
                 if (!pr.id || !pr.title) return toast("ID and title required", "err");
-                const existing = projectsCfg.items.findIndex(p => p.id === pr.id);
                 if (e.target.dataset.editIdx !== undefined) {
                     projectsCfg.items[Number(e.target.dataset.editIdx)] = pr;
                     delete e.target.dataset.editIdx;
                     e.target.querySelector("button[type=submit]").textContent = "Add Project";
                 } else {
+                    const existing = projectsCfg.items.findIndex(p => p.id === pr.id);
                     if (existing >= 0) return toast("ID already exists", "err");
                     projectsCfg.items.push(pr);
                 }
                 e.target.reset();
-                await save("projects", projectsCfg, "PROJECTS_CONFIG", "[admin] " + (existing >= 0 ? "update" : "add") + " project: " + pr.id);
+                await save("projects", projectsCfg, "PROJECTS_CONFIG", "[admin] " + (e.target.dataset.editIdx ? "update" : "add") + " project: " + pr.id);
+            });
+
+            function previewProject(pr) {
+                const p = $("#projectPreview");
+                p.innerHTML = projectHtml(pr);
+                p.classList.remove("hidden");
+            }
+
+            $("#projectForm input, #projectForm select, #projectForm textarea, #projectForm input[type=checkbox]").forEach(input => {
+                input.addEventListener("input", () => {
+                    const pr = projectFromForm($("#projectForm"));
+                    if (pr.title) previewProject(pr); else $("#projectPreview").classList.add("hidden");
+                });
             });
 
             function editProject(idx) {
                 const pr = projectsCfg.items[idx];
-                const f = $("#projectForm");
+                const f = $("#projectEditForm");
+                f.idx.value = idx;
                 f.id.value = pr.id; f.category.value = pr.category; f.title.value = pr.title;
                 f.featured.checked = pr.featured; f.summary.value = pr.summary;
                 f.skills.value = pr.skills.join(", "); f.image.value = pr.image;
                 f.github.value = pr.github; f.readme.value = pr.readme;
-                f.dataset.editIdx = idx;
-                f.querySelector("button[type=submit]").textContent = "Update Project";
+                $("#projectEditTitle").textContent = "Edit Project: " + pr.title;
+                $("#projectEditWrap").classList.remove("hidden");
+                $("#projectEditPreview").innerHTML = projectHtml(pr);
                 $$(".tab")[1].click();
             }
+
+            $("#projectEditCancel").addEventListener("click", () => {
+                $("#projectEditWrap").classList.add("hidden");
+            });
+
+            $("#projectEditForm").addEventListener("submit", async e => {
+                e.preventDefault();
+                const idx = Number(e.target.idx.value);
+                const pr = projectFromForm(e.target);
+                if (!pr.id || !pr.title) return toast("ID and title required", "err");
+                projectsCfg.items[idx] = pr;
+                e.target.reset();
+                $("#projectEditWrap").classList.add("hidden");
+                await save("projects", projectsCfg, "PROJECTS_CONFIG", "[admin] update project: " + pr.id);
+            });
 
             function deleteProject(idx) {
                 if (!confirm("Delete this project?")) return;
@@ -591,33 +792,63 @@
                 const wr = writeupFromForm(e.target);
                 if (!wr.id || !wr.title) return toast("ID and title required", "err");
                 if (!wr.path && !wr.url && !wr.readme) return toast("Content source required", "err");
-                const existing = writeupsCfg.items.findIndex(w => w.id === wr.id);
                 if (e.target.dataset.editIdx !== undefined) {
                     writeupsCfg.items[Number(e.target.dataset.editIdx)] = wr;
                     delete e.target.dataset.editIdx;
                     e.target.querySelector("button[type=submit]").textContent = "Add Writeup";
                 } else {
+                    const existing = writeupsCfg.items.findIndex(w => w.id === wr.id);
                     if (existing >= 0) return toast("ID already exists", "err");
                     writeupsCfg.items.push(wr);
                 }
                 e.target.reset();
-                await save("writeups", writeupsCfg, "WRITEUPS_CONFIG", "[admin] " + (existing >= 0 ? "update" : "add") + " writeup: " + wr.id);
+                await save("writeups", writeupsCfg, "WRITEUPS_CONFIG", "[admin] " + (e.target.dataset.editIdx ? "update" : "add") + " writeup: " + wr.id);
+            });
+
+            function previewWriteup(wr) {
+                const p = $("#writeupPreview");
+                p.innerHTML = writeupHtml(wr);
+                p.classList.remove("hidden");
+            }
+
+            $("#writeupForm input, #writeupForm select, #writeupForm textarea").forEach(input => {
+                input.addEventListener("input", () => {
+                    const wr = writeupFromForm($("#writeupForm"));
+                    if (wr.title) previewWriteup(wr); else $("#writeupPreview").classList.add("hidden");
+                });
             });
 
             function editWriteup(idx) {
                 const wr = writeupsCfg.items[idx];
-                const f = $("#writeupForm");
+                const f = $("#writeupEditForm");
+                f.idx.value = idx;
                 f.id.value = wr.id; f.category.value = wr.category; f.title.value = wr.title;
                 f.platform.value = wr.platform || ""; f.date.value = wr.date || "";
                 f.summary.value = wr.summary; f.tags.value = wr.tags.join(", ");
                 f.thumbnail.value = wr.thumbnail || "";
-                if (wr.readme) { f.sourceType.value = "readme"; f.sourceValue.value = wr.readme; }
-                else if (wr.path) { f.sourceType.value = "path"; f.sourceValue.value = wr.path; }
-                else { f.sourceType.value = "url"; f.sourceValue.value = wr.url; }
-                f.dataset.editIdx = idx;
-                f.querySelector("button[type=submit]").textContent = "Update Writeup";
+                f.sourceValue.value = wr.readme || wr.path || wr.url || "";
+                f.sourceType.value = wr.readme ? "readme" : (wr.path ? "path" : "url");
+                $("#writeupEditTitle").textContent = "Edit Writeup: " + wr.title;
+                $("#writeupEditWrap").classList.remove("hidden");
+                $("#writeupEditPreview").innerHTML = writeupHtml(wr);
                 $$(".tab")[2].click();
             }
+
+            $("#writeupEditCancel").addEventListener("click", () => {
+                $("#writeupEditWrap").classList.add("hidden");
+            });
+
+            $("#writeupEditForm").addEventListener("submit", async e => {
+                e.preventDefault();
+                const idx = Number(e.target.idx.value);
+                const wr = writeupFromForm(e.target);
+                if (!wr.id || !wr.title) return toast("ID and title required", "err");
+                if (!wr.path && !wr.url && !wr.readme) return toast("Content source required", "err");
+                writeupsCfg.items[idx] = wr;
+                e.target.reset();
+                $("#writeupEditWrap").classList.add("hidden");
+                await save("writeups", writeupsCfg, "WRITEUPS_CONFIG", "[admin] update writeup: " + wr.id);
+            });
 
             function deleteWriteup(idx) {
                 if (!confirm("Delete this writeup?")) return;
