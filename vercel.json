@@ -1,8 +1,8 @@
 {
-    "builds": [
-        { "src": "api/admin.js", "use": "@vercel/node" }
-    ],
-    "routes": [
-        { "src": "/api/admin(.*)", "dest": "/api/admin.js" }
-    ]
+  "builds": [
+    { "src": "api/admin.js", "use": "@vercel/node" }
+  ],
+  "routes": [
+    { "src": "/api/admin(.*)", "dest": "/api/admin.js" }
+  ]
 }
