@@ -1,32 +1,12 @@
 /* =========================================================
    SKILLS PAGE SCRIPT (only this page)
-   EDIT ONLY the SKILLS list below: title, description, skills (the blue pills), link.
-     icon / mark   which small icon (top-left tile / faint corner icon) to use: see ICONS
-     link          where "View Evidence / View Projects" goes (your Writeups page for now)
-     linkLabel     text of that link
-   Add, remove or reorder cards by editing the list: the grid adapts.
+   The skill cards come from  window.SKILLS_CONFIG  (js/skills-data.js)
+   - Add, remove or reorder cards by editing that data file; the grid adapts.
+   - Available "icon"/"mark" names are in the ICONS list below.
    ========================================================= */
 (function () {
-    const SKILLS = [
-        { title: "Programming Languages", desc: "Building automation, analysis tools and scripts.",
-          skills: ["Python", "PowerShell", "SQL", "KQL", "HTML & CSS"],
-          icon: "code", mark: "code", link: "blogs.html", linkLabel: "View Projects" },
-        { title: "Network Security", desc: "Analyzing and securing networks.",
-          skills: ["WIPS", "Network Traffic Analysis", "Packet Analysis", "TCP/IP", "Firewall", "IPS/IDS", "VPN"],
-          icon: "network", mark: "network", link: "blogs.html", linkLabel: "View Evidence" },
-        { title: "SOC Operations", desc: "Detecting, investigating and responding to threats.",
-          skills: ["Security Alert Analysis", "Log Analysis", "Incident Escalation", "Threat Detection", "SIEM"],
-          icon: "shield", mark: "radar", link: "blogs.html", linkLabel: "View Evidence" },
-        { title: "Security Tools & SIEM Platforms", desc: "Tools used for threat detection and analysis.",
-          skills: ["Wireshark", "Snort", "Tcpdump", "VirusTotal", "Wazuh", "Elastic Search", "Splunk", "Microsoft Sentinel"],
-          icon: "wrench", mark: "monitor", link: "blogs.html", linkLabel: "View Evidence" },
-        { title: "Cyber Frameworks", desc: "Following industry standards and frameworks.",
-          skills: ["NIST", "Pyramid of Pain", "MITRE ATT&CK"],
-          icon: "layers", mark: "columns", link: "blogs.html", linkLabel: "View Evidence" },
-        { title: "Soft Skills", desc: "Collaborating, communicating and problem solving.",
-          skills: ["Communication", "Critical Thinking", "SLA Management"],
-          icon: "chat", mark: "people", link: "blogs.html", linkLabel: "View Evidence" }
-    ];
+    const SKILLS = (window.SKILLS_CONFIG && window.SKILLS_CONFIG.skills) || [];
+    if (!SKILLS.length) { console.warn('[skills] no data in SKILLS_CONFIG'); }
 
     /* icon artwork (24x24 line icons). Use any of these names for "icon" and "mark". */
     const ICONS = {
