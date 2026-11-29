@@ -95,10 +95,16 @@ window.SKILLS_CONFIG = {
         {
             "title": "IAM Management",
             "desc": "",
-            "skills": [],
-            "icon": "code",
-            "mark": "code",
-            "link": "blogs.html",
+            "skills": [
+                "IAM Fundamentals",
+                "User and Group Management",
+                "Single Sign On (SSO)",
+                "Multi-Factor Authentication (MFA)",
+                "User Authentication Logs"
+            ],
+            "icon": "network",
+            "mark": "people",
+            "link": "portfolio.html",
             "linkLabel": "View Evidence"
         }
     ]
