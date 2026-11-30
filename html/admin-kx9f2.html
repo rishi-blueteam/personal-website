@@ -125,6 +125,24 @@
             .tab { padding: 10px 12px; }
             .item-info { min-width: 0; overflow-wrap: anywhere; }
         }
+    
+        /* Desktop layout v4: explicit rows, independent of form-grid rules. */
+        @media (min-width: 641px) {
+            #adminView form:is(#skillForm,#skillEditForm,#projectForm,#projectEditForm,#writeupForm,#writeupEditForm) {
+                display: flex !important; flex-direction: column !important; align-items: stretch !important;
+                gap: 16px !important; width: 100% !important;
+            }
+            #adminView form:is(#skillForm,#skillEditForm,#projectForm,#projectEditForm,#writeupForm,#writeupEditForm) > .rs-admin-row {
+                display: grid !important; grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
+                align-items: start !important; width: 100% !important; gap: 16px !important; margin: 0 !important;
+            }
+            #adminView form.rs-admin-form > .rs-admin-row > div:only-child { grid-column: 1 / -1 !important; }
+            #adminView form.rs-admin-form > .rs-admin-submit, #adminView form.rs-admin-form > .rs-admin-edit-actions {
+                display: flex !important; align-items: center !important; justify-content: flex-start !important;
+                width: 100% !important; flex: 0 0 auto !important;
+            }
+            #adminView form.rs-admin-form button { height: 42px !important; max-height: 42px !important; width: auto !important; flex: 0 0 auto !important; }
+        }
     </style>
 </head>
 <body>
@@ -143,7 +161,7 @@
             <header style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
                 <div>
                     <h1>Admin Console</h1>
-                    <p class="subtitle">Manage skills, projects, writeups — saves commit directly to GitHub</p>
+                    <p class="subtitle">Manage skills, projects, writeups — saves commit directly to GitHub <span style="color:var(--accent);font-size:.75rem">· UI v4</span></p>
                 </div>
                 <button class="btn btn-ghost" id="signoutBtn" style="margin-top:8px;">Sign out</button>
                 <div id="statusBar" style="flex-basis:100%;"></div>
@@ -340,7 +358,7 @@
             </section>
 
             <footer class="footer">
-                Commits go to <code>main</code> → GitHub Pages auto-deploys. No build step. <span style="white-space:nowrap">· UI v3</span>
+                Commits go to <code>main</code> → GitHub Pages auto-deploys. No build step. <span style="white-space:nowrap">· UI v4 — desktop layout</span>
             </footer>
         </div>
     </div>
