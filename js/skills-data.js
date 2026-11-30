@@ -107,6 +107,20 @@ window.SKILLS_CONFIG = {
             "mark": "people",
             "link": "portfolio.html",
             "linkLabel": "View Evidence"
+        },
+        {
+            "title": "EDR : Endpoint Detection Response",
+            "desc": "",
+            "skills": [
+                "Sysmon",
+                "Wazuh (File Integrity Monitoring)",
+                "Windows Event Log Analysis",
+                "Static Malware Analysis"
+            ],
+            "icon": "shield",
+            "mark": "monitor",
+            "link": "portfolio.html",
+            "linkLabel": "View Evidence"
         }
     ]
 };
