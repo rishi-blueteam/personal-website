@@ -66,44 +66,63 @@
 @media (max-width: 650px)  { .sk-page { padding: 100px 18px 70px; } .sk-grid { grid-template-columns: 1fr; margin-top: 34px; } .sk-flow { white-space: normal; } }
 @media (prefers-reduced-motion: reduce) { .sk-card { transition: none; } .sk-card.is-pending { opacity: 1; transform: none; } }
 
-/* ---------- ADAPTIVE SKILL CARD LAYOUT ---------- */
-/* Six half-columns create three equal cards and allow centered partial rows. */
+
+/* ---------- BENTO SKILLS: responsive, count-aware, no numbered labels ---------- */
 .sk-grid {
+    display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
     align-items: stretch;
+    grid-auto-flow: row;
 }
 .sk-grid > .sk-card {
-    grid-column: span 2;
+    grid-column: span 3;
     min-width: 0;
     box-sizing: border-box;
+    padding: clamp(18px, 2vw, 26px);
+    gap: 18px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #0e1b14, #09120e) !important;
+    border: 1px solid #294336 !important;
+    box-shadow: 0 5px 20px rgba(0,0,0,.18);
     overflow-wrap: anywhere;
+    text-align: left;
 }
-.sk-grid > .sk-card:last-child:nth-child(3n + 1) { grid-column: 3 / span 2; }
-.sk-grid > .sk-card:nth-last-child(2):nth-child(3n + 1) { grid-column: 2 / span 2; }
+.sk-grid > .sk-card:hover {
+    border-color: #4b9b70 !important;
+    box-shadow: 0 6px 24px rgba(38, 160, 95, .13);
+}
+.sk-top { align-items: center; gap: 12px; min-width: 0; }
+.sk-tile {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: #153326 !important;
+    border: 1px solid #28523b;
+    box-shadow: none;
+}
+.sk-tile svg { stroke: #79e5aa !important; }
+.sk-title { color: #edf6ef !important; font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
+.sk-chips { gap: 7px; min-width: 0; }
+.sk-chips li {
+    box-sizing: border-box; max-width: 100%;
+    padding: 6px 10px; border-radius: 6px;
+    background: #152820 !important;
+    border: 1px solid #294336 !important;
+    color: #c7dfd0 !important;
+    box-shadow: none; font-size: 13px; line-height: 1.4;
+    white-space: normal; overflow-wrap: anywhere;
+}
+.sk-chips li:hover { border-color: #528c6d !important; color: #f0fff5 !important; }
+/* Pairs fill each row; alternate wide/narrow pairs for a bento rhythm. */
+@media (min-width: 1100px) {
+    .sk-grid > .sk-card:nth-child(6n + 3) { grid-column: span 2; }
+    .sk-grid > .sk-card:nth-child(6n + 4) { grid-column: span 4; }
+}
+/* An unpaired final card fills the row rather than leaving an empty slot. */
+.sk-grid > .sk-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-width: 700px) {
+    .sk-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .sk-grid > .sk-card:nth-child(n) { grid-column: 1 / -1; padding: 18px; }
+}
 
-/* Wide desktops: seven or more cards use four columns, except nine (3 x 3). */
-@media (min-width: 1200px) {
-    .sk-grid:has(> .sk-card:nth-child(7)):not(:has(> .sk-card:nth-child(9):last-child)) {
-        grid-template-columns: repeat(8, minmax(0, 1fr));
-    }
-    .sk-grid:has(> .sk-card:nth-child(7)):not(:has(> .sk-card:nth-child(9):last-child)) > .sk-card { grid-column: span 2; }
-    /* 7, 11, 15 ...: center the final three cards. */
-    .sk-grid:has(> .sk-card:nth-child(7)):not(:has(> .sk-card:nth-child(9):last-child)) > .sk-card:nth-last-child(3):nth-child(4n + 1) { grid-column: 2 / span 2; }
-    /* 10, 14, 18 ...: balance the final six cards into two rows of three. */
-    .sk-grid:has(> .sk-card:nth-child(10)):has(> .sk-card:last-child:nth-child(4n + 2)) > .sk-card:nth-last-child(6),
-    .sk-grid:has(> .sk-card:nth-child(10)):has(> .sk-card:last-child:nth-child(4n + 2)) > .sk-card:nth-last-child(3) { grid-column: 2 / span 2; }
-    /* 13, 17, 21 ...: balance the final five cards into rows of three and two. */
-    .sk-grid:has(> .sk-card:nth-child(13)):has(> .sk-card:last-child:nth-child(4n + 1)) > .sk-card:nth-last-child(5) { grid-column: 2 / span 2; }
-    .sk-grid:has(> .sk-card:nth-child(13)):has(> .sk-card:last-child:nth-child(4n + 1)) > .sk-card:nth-last-child(2) { grid-column: 3 / span 2; }
-}
-@media (max-width: 1000px) {
-    .sk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .sk-grid > .sk-card:nth-child(n),
-    .sk-grid > .sk-card:nth-last-child(n):nth-child(n) { grid-column: span 2; }
-    .sk-grid > .sk-card:last-child:nth-child(odd) { grid-column: 2 / span 2; }
-}
-@media (max-width: 650px) {
-    .sk-grid { grid-template-columns: minmax(0, 1fr); }
-    .sk-grid > .sk-card:nth-child(n),
-    .sk-grid > .sk-card:nth-last-child(n):nth-child(n) { grid-column: 1 / -1; }
-}
+.sk-mark { stroke: rgba(100, 190, 140, .09); }
+.sk-link { color: #79e5aa; }
