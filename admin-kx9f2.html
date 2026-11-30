@@ -20,8 +20,8 @@
         .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
         .card h2 { margin: 0 0 12px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
         .badge { font-size: .7rem; padding: 2px 6px; border-radius: 4px; background: var(--border); color: var(--muted); }
-        .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-        .row > * { flex: 1; min-width: 180px; }
+        .rs-admin-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+        .rs-admin-row > * { flex: 1; min-width: 180px; }
         label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 4px; }
         input, select, textarea { width: 100%; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 4px; padding: 8px 10px; font-family: inherit; font-size: .9rem; }
         input:focus, select:focus, textarea:focus { outline: none; border-color: var(--focus); }
@@ -32,7 +32,7 @@
         .btn-primary { background: var(--accent); color: #000; }
         .btn-danger { background: var(--danger); color: #fff; }
         .btn-ghost { background: transparent; color: var(--fg); border: 1px solid var(--border); }
-        .btn-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+        .rs-admin-submit { display: flex; gap: 8px; flex-wrap: wrap; }
         .hidden { display: none !important; }
         .muted { color: var(--muted); font-size: .85rem; }
         .list { list-style: none; padding: 0; margin: 0; }
@@ -53,7 +53,7 @@
         .panel { display: none; }
         .panel.active { display: block; animation: fade .15s ease; }
         @keyframes fade { from { opacity: .6; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+
         .checkbox { display: flex; align-items: center; gap: 8px; }
         .checkbox input { width: auto; }
         .toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 18px; border-radius: 6px; font-size: .85rem; z-index: 100; animation: slide .2s ease; }
@@ -69,7 +69,7 @@
         /* ---------- EDIT STATE ---------- */
         .edit-mode { border: 2px solid var(--accent); border-radius: 8px; padding: 16px; margin-bottom: 16px; background: #0b0b0b; }
         .edit-mode h3 { margin-top: 0; font-size: 1rem; color: var(--accent); }
-        .edit-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .rs-admin-edit-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
 
         /* ---------- PREVIEW ---------- */
         .preview-card { background: var(--preview-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
@@ -85,6 +85,64 @@
 
         /* Icon artwork reused in preview */
         .icon-svg { width: 24px; height: 24px; display: inline-block; vertical-align: middle; margin-right: 8px; }
+
+        /* Admin layout v3 — isolated from shared website styles */
+        #adminView form.rs-admin-form {
+            display: flex !important; flex-direction: column !important;
+            gap: 16px; width: 100%; min-width: 0; margin: 0;
+        }
+        #adminView form.rs-admin-form > .rs-admin-row {
+            display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 16px; align-items: start; width: 100%; margin: 0;
+        }
+        #adminView form.rs-admin-form > .rs-admin-row > div { min-width: 0; width: 100%; }
+        #adminView form.rs-admin-form > .rs-admin-row > div:only-child { grid-column: 1 / -1; }
+        #adminView form.rs-admin-form label { margin-bottom: 6px; line-height: 1.4; }
+        #adminView form.rs-admin-form input:not([type=radio]):not([type=checkbox]):not([type=hidden]),
+        #adminView form.rs-admin-form select { display: block; width: 100%; min-height: 42px; }
+        #adminView form.rs-admin-form textarea { display: block; width: 100%; min-height: 110px; }
+        #adminView form.rs-admin-form .checkbox { min-height: 42px; }
+        #adminView form.rs-admin-form input[type=radio],
+        #adminView form.rs-admin-form input[type=checkbox] { width: 16px !important; height: 16px !important; margin: 0; flex: 0 0 16px; accent-color: var(--accent); }
+        #adminView form.rs-admin-form > .rs-admin-submit,
+        #adminView form.rs-admin-form > .rs-admin-edit-actions {
+            display: flex !important; flex-direction: row !important; align-items: center !important;
+            justify-content: flex-start; flex-wrap: wrap; gap: 10px; width: 100%; margin: 0; padding-top: 4px;
+        }
+        #adminView form.rs-admin-form button { flex: 0 0 auto !important; align-self: center !important; width: auto !important; height: 42px !important; min-height: 42px; padding: 0 18px; }
+        #adminView form.rs-admin-form fieldset { min-width: 0; width: 100%; margin: 0 !important; padding: 14px !important; }
+        #adminView form.rs-admin-form fieldset .rs-admin-row { display: flex !important; flex-direction: column; gap: 10px; margin: 0 0 14px; }
+        #adminView form.rs-admin-form fieldset .rs-admin-row:last-child { margin-bottom: 0; }
+        #adminView form.rs-admin-form fieldset .rs-admin-row > div { min-width: 0; flex: initial !important; }
+        #adminView form.rs-admin-form fieldset label:has(input[type=radio]) { display: flex !important; align-items: center; gap: 10px; margin: 0; cursor: pointer; }
+        #adminView .rs-admin-form + .preview-card { margin-top: 16px; margin-bottom: 0; }
+        .tab-bar { overflow-x: auto; }
+        .tab { flex-shrink: 0; }
+        @media (max-width: 640px) {
+            #adminView form.rs-admin-form > .rs-admin-row { grid-template-columns: minmax(0, 1fr) !important; gap: 14px; }
+            .wrap { padding: 16px 12px; }
+            .card { padding: 12px; }
+            .tab { padding: 10px 12px; }
+            .item-info { min-width: 0; overflow-wrap: anywhere; }
+        }
+    
+        /* Desktop layout v4: explicit rows, independent of form-grid rules. */
+        @media (min-width: 641px) {
+            #adminView form:is(#skillForm,#skillEditForm,#projectForm,#projectEditForm,#writeupForm,#writeupEditForm) {
+                display: flex !important; flex-direction: column !important; align-items: stretch !important;
+                gap: 16px !important; width: 100% !important;
+            }
+            #adminView form:is(#skillForm,#skillEditForm,#projectForm,#projectEditForm,#writeupForm,#writeupEditForm) > .rs-admin-row {
+                display: grid !important; grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
+                align-items: start !important; width: 100% !important; gap: 16px !important; margin: 0 !important;
+            }
+            #adminView form.rs-admin-form > .rs-admin-row > div:only-child { grid-column: 1 / -1 !important; }
+            #adminView form.rs-admin-form > .rs-admin-submit, #adminView form.rs-admin-form > .rs-admin-edit-actions {
+                display: flex !important; align-items: center !important; justify-content: flex-start !important;
+                width: 100% !important; flex: 0 0 auto !important;
+            }
+            #adminView form.rs-admin-form button { height: 42px !important; max-height: 42px !important; width: auto !important; flex: 0 0 auto !important; }
+        }
     </style>
 </head>
 <body>
@@ -103,7 +161,7 @@
             <header style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
                 <div>
                     <h1>Admin Console</h1>
-                    <p class="subtitle">Manage skills, projects, writeups — saves commit directly to GitHub</p>
+                    <p class="subtitle">Manage skills, projects, writeups — saves commit directly to GitHub <span style="color:var(--accent);font-size:.75rem">· UI v4</span></p>
                 </div>
                 <button class="btn btn-ghost" id="signoutBtn" style="margin-top:8px;">Sign out</button>
                 <div id="statusBar" style="flex-basis:100%;"></div>
@@ -119,82 +177,60 @@
             <section class="panel active" id="panel-skills" role="tabpanel">
                 <div class="card">
                     <h2>Add Skill <span class="badge">js/skills-data.js</span></h2>
-                    <form id="skillForm" class="form-grid">
-                        <div class="row">
-                            <div><label>Title</label><input name="title" required placeholder="e.g. Network Security"></div>
-                            <div><label>Description</label><input name="desc" placeholder="Short description under the title"></div>
-                        </div>
-                        <div class="row">
-                            <div><label>Pill skills (comma-separated)</label><input name="skills" placeholder="Wireshark, Snort, TCP/IP"></div>
-                        </div>
-                        <div class="row">
-                            <div>
-                                <label>Icon (tile, top-left)</label>
-                                <select name="icon">
-                                    <option value="code">code</option><option value="network">network</option><option value="shield">shield</option>
-                                    <option value="wrench">wrench</option><option value="layers">layers</option><option value="chat">chat</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label>Mark (corner icon)</label>
-                                <select name="mark">
-                                    <option value="code">code</option><option value="network">network</option><option value="radar">radar</option>
-                                    <option value="monitor">monitor</option><option value="columns">columns</option><option value="people">people</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div><label>Link</label><input name="link" value="blogs.html" placeholder="blogs.html"></div>
-                            <div><label>Link Label</label><input name="linkLabel" value="View Evidence" placeholder="View Evidence"></div>
-                        </div>
-                        <div class="btn-grid">
-                            <button type="submit" class="btn btn-primary">Add Skill</button>
-                        </div>
-                    </form>
+                    <form class="rs-admin-form" id="skillForm">
+
+
+
+
+<div class="rs-admin-row"><div><label>Title</label><input name="title" placeholder="e.g. Network Security" required=""/></div><div><label>Description</label><input name="desc" placeholder="Short description under the title"/></div></div><div class="rs-admin-row"><div><label>Pill skills (comma-separated)</label><input name="skills" placeholder="Wireshark, Snort, TCP/IP"/></div></div><div class="rs-admin-row"><div>
+<label>Icon (tile, top-left)</label>
+<select name="icon">
+<option value="code">code</option><option value="network">network</option><option value="shield">shield</option>
+<option value="wrench">wrench</option><option value="layers">layers</option><option value="chat">chat</option>
+</select>
+</div><div>
+<label>Mark (corner icon)</label>
+<select name="mark">
+<option value="code">code</option><option value="network">network</option><option value="radar">radar</option>
+<option value="monitor">monitor</option><option value="columns">columns</option><option value="people">people</option>
+</select>
+</div></div><div class="rs-admin-row"><div><label>Link</label><input name="link" placeholder="blogs.html" value="blogs.html"/></div><div><label>Link Label</label><input name="linkLabel" placeholder="View Evidence" value="View Evidence"/></div></div><div class="rs-admin-submit">
+<button class="btn btn-primary" type="submit">Add Skill</button>
+</div>
+</form>
                     <div id="skillPreview" class="preview-card hidden"></div>
                 </div>
 
                 <div class="card edit-mode hidden" id="skillEditWrap">
                     <h3 id="skillEditTitle">Edit Skill</h3>
-                    <form id="skillEditForm" class="form-grid">
-                        <input type="hidden" name="idx">
-                        <div class="row">
-                            <div><label>Title</label><input name="title" required></div>
-                            <div><label>Description</label><input name="desc"></div>
-                        </div>
-                        <div class="row">
-                            <div><label>Pill skills (comma-separated)</label><input name="skills"></div>
-                        </div>
-                        <div class="row">
-                            <div>
-                                <label>Icon</label><select name="icon">
-                                    <option value="code">code</option><option value="network">network</option><option value="shield">shield</option>
-                                    <option value="wrench">wrench</option><option value="layers">layers</option><option value="chat">chat</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label>Mark</label><select name="mark">
-                                    <option value="code">code</option><option value="network">network</option><option value="radar">radar</option>
-                                    <option value="monitor">monitor</option><option value="columns">columns</option><option value="people">people</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div><label>Link</label><input name="link"></div>
-                            <div><label>Link Label</label><input name="linkLabel"></div>
-                        </div>
-                        <div class="edit-actions">
-                            <button type="submit" class="btn btn-primary">Update Skill</button>
-                            <button type="button" class="btn btn-ghost" id="skillEditCancel">Cancel</button>
-                        </div>
-                    </form>
+                    <form class="rs-admin-form" id="skillEditForm">
+<input name="idx" type="hidden"/>
+
+
+
+
+<div class="rs-admin-row"><div><label>Title</label><input name="title" required=""/></div><div><label>Description</label><input name="desc"/></div></div><div class="rs-admin-row"><div><label>Pill skills (comma-separated)</label><input name="skills"/></div></div><div class="rs-admin-row"><div>
+<label>Icon</label><select name="icon">
+<option value="code">code</option><option value="network">network</option><option value="shield">shield</option>
+<option value="wrench">wrench</option><option value="layers">layers</option><option value="chat">chat</option>
+</select>
+</div><div>
+<label>Mark</label><select name="mark">
+<option value="code">code</option><option value="network">network</option><option value="radar">radar</option>
+<option value="monitor">monitor</option><option value="columns">columns</option><option value="people">people</option>
+</select>
+</div></div><div class="rs-admin-row"><div><label>Link</label><input name="link"/></div><div><label>Link Label</label><input name="linkLabel"/></div></div><div class="rs-admin-edit-actions">
+<button class="btn btn-primary" type="submit">Update Skill</button>
+<button class="btn btn-ghost" id="skillEditCancel" type="button">Cancel</button>
+</div>
+</form>
                     <div id="skillEditPreview" class="preview-card"></div>
                 </div>
 
                 <div class="card">
                     <h2>Existing Skills</h2>
                     <ul class="list" id="skillsList"></ul>
-                    <p class="muted" id="skillsEmpty" class="hidden">No skills yet.</p>
+                    <p class="muted hidden" id="skillsEmpty">No skills yet.</p>
                 </div>
             </section>
 
@@ -202,75 +238,56 @@
             <section class="panel" id="panel-projects" role="tabpanel">
                 <div class="card">
                     <h2>Add Project <span class="badge">js/projects-data.js</span></h2>
-                    <form id="projectForm" class="form-grid">
-                        <div class="row">
-                            <div><label>ID (unique, lowercase, hyphens)</label><input name="id" required placeholder="my-new-project"></div>
-                            <div><label>Category</label>
-                                <select name="category" id="projCat">
-                                    <option value="threat-analysis">Threat Analysis</option>
-                                    <option value="soc-home-lab">SOC Home Lab</option>
-                                    <option value="extra-projects">Extra Projects</option>
-                                    <option value="security-plus-labs">Security+ Labs</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div><label>Title</label><input name="title" required></div>
-                            <div><label>Featured</label>
-                                <div class="checkbox"><input type="checkbox" name="featured"><span>Show on home page</span></div>
-                            </div>
-                        </div>
-                        <div class="row"><div style="width:100%"><label>Summary</label><textarea name="summary" required placeholder="One-paragraph summary"></textarea></div></div>
-                        <div class="row">
-                            <div><label>Skills (comma-separated)</label><input name="skills" placeholder="SIEM, Detection, KQL"></div>
-                        </div>
-                        <div class="row">
-                            <div><label>Image URL</label><input name="image" placeholder="https://... or local path like Extra_Projects/CIM.png"></div>
-                        </div>
-                        <div class="row">
-                            <div><label>GitHub Repo URL</label><input name="github" placeholder="https://github.com/.../tree/main/..."></div>
-                            <div><label>Readme URL</label><input name="readme" placeholder="https://github.com/.../blob/main/README.md"></div>
-                        </div>
-                        <div class="btn-grid">
-                            <button type="submit" class="btn btn-primary">Add Project</button>
-                        </div>
-                    </form>
+                    <form class="rs-admin-form" id="projectForm">
+
+
+
+
+
+
+<div class="rs-admin-row"><div><label>ID (unique, lowercase, hyphens)</label><input name="id" placeholder="my-new-project" required=""/></div><div><label>Category</label>
+<select id="projCat" name="category">
+<option value="threat-analysis">Threat Analysis</option>
+<option value="soc-home-lab">SOC Home Lab</option>
+<option value="extra-projects">Extra Projects</option>
+<option value="security-plus-labs">Security+ Labs</option>
+</select>
+</div></div><div class="rs-admin-row"><div><label>Title</label><input name="title" required=""/></div><div><label>Featured</label>
+<div class="checkbox"><input name="featured" type="checkbox"/><span>Show on home page</span></div>
+</div></div><div class="rs-admin-row"><div style="width:100%"><label>Summary</label><textarea name="summary" placeholder="One-paragraph summary" required=""></textarea></div></div><div class="rs-admin-row"><div><label>Skills (comma-separated)</label><input name="skills" placeholder="SIEM, Detection, KQL"/></div></div><div class="rs-admin-row"><div><label>Image URL</label><input name="image" placeholder="https://... or local path like Extra_Projects/CIM.png"/></div></div><div class="rs-admin-row"><div><label>GitHub Repo URL</label><input name="github" placeholder="https://github.com/.../tree/main/..."/></div><div><label>Readme URL</label><input name="readme" placeholder="https://github.com/.../blob/main/README.md"/></div></div><div class="rs-admin-submit">
+<button class="btn btn-primary" type="submit">Add Project</button>
+</div>
+</form>
                     <div id="projectPreview" class="preview-card hidden"></div>
                 </div>
 
                 <div class="card edit-mode hidden" id="projectEditWrap">
                     <h3 id="projectEditTitle">Edit Project</h3>
-                    <form id="projectEditForm" class="form-grid">
-                        <input type="hidden" name="idx">
-                        <div class="row">
-                            <div><label>ID</label><input name="id" required></div>
-                            <div><label>Category</label><select name="category">
-                                <option value="threat-analysis">Threat Analysis</option>
-                                <option value="soc-home-lab">SOC Home Lab</option>
-                                <option value="extra-projects">Extra Projects</option>
-                                <option value="security-plus-labs">Security+ Labs</option>
-                            </select></div>
-                        </div>
-                        <div class="row">
-                            <div><label>Title</label><input name="title" required></div>
-                            <div><label>Featured</label><div class="checkbox"><input type="checkbox" name="featured"><span>Featured</span></div></div>
-                        </div>
-                        <div class="row"><div style="width:100%"><label>Summary</label><textarea name="summary" required></textarea></div></div>
-                        <div class="row"><div><label>Skills</label><input name="skills"></div></div>
-                        <div class="row"><div><label>Image URL</label><input name="image"></div><div><label>GitHub URL</label><input name="github"></div></div>
-                        <div class="row"><div><label>Readme URL</label><input name="readme"></div></div>
-                        <div class="edit-actions">
-                            <button type="submit" class="btn btn-primary">Update Project</button>
-                            <button type="button" class="btn btn-ghost" id="projectEditCancel">Cancel</button>
-                        </div>
-                    </form>
+                    <form class="rs-admin-form" id="projectEditForm">
+<input name="idx" type="hidden"/>
+
+
+
+
+
+
+<div class="rs-admin-row"><div><label>ID</label><input name="id" required=""/></div><div><label>Category</label><select name="category">
+<option value="threat-analysis">Threat Analysis</option>
+<option value="soc-home-lab">SOC Home Lab</option>
+<option value="extra-projects">Extra Projects</option>
+<option value="security-plus-labs">Security+ Labs</option>
+</select></div></div><div class="rs-admin-row"><div><label>Title</label><input name="title" required=""/></div><div><label>Featured</label><div class="checkbox"><input name="featured" type="checkbox"/><span>Featured</span></div></div></div><div class="rs-admin-row"><div style="width:100%"><label>Summary</label><textarea name="summary" required=""></textarea></div></div><div class="rs-admin-row"><div><label>Skills</label><input name="skills"/></div></div><div class="rs-admin-row"><div><label>Image URL</label><input name="image"/></div></div><div class="rs-admin-row"><div><label>GitHub URL</label><input name="github"/></div><div><label>Readme URL</label><input name="readme"/></div></div><div class="rs-admin-edit-actions">
+<button class="btn btn-primary" type="submit">Update Project</button>
+<button class="btn btn-ghost" id="projectEditCancel" type="button">Cancel</button>
+</div>
+</form>
                     <div id="projectEditPreview" class="preview-card"></div>
                 </div>
 
                 <div class="card">
                     <h2>Existing Projects</h2>
                     <ul class="list" id="projectsList"></ul>
-                    <p class="muted" id="projectsEmpty" class="hidden">No projects yet.</p>
+                    <p class="muted hidden" id="projectsEmpty">No projects yet.</p>
                 </div>
             </section>
 
@@ -278,88 +295,70 @@
             <section class="panel" id="panel-writeups" role="tabpanel">
                 <div class="card">
                     <h2>Add Writeup <span class="badge">js/writeups-data.js</span></h2>
-                    <form id="writeupForm" class="form-grid">
-                        <div class="row">
-                            <div><label>ID (unique, lowercase, hyphens)</label><input name="id" required placeholder="my-writeup"></div>
-                            <div><label>Category</label>
-                                <select name="category" id="wrCat">
-                                    <option value="challenges">Challenges</option>
-                                    <option value="ctf">CTFs</option>
-                                    <option value="soc-simulator">SOC Simulator</option>
-                                    <option value="articles">Articles</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div><label>Title</label><input name="title" required></div>
-                            <div><label>Platform</label><input name="platform" placeholder="TryHackMe, LinkedIn, etc."></div>
-                        </div>
-                        <div class="row">
-                            <div><label>Date (YYYY-MM or YYYY-MM-DD)</label><input name="date" placeholder="2026-01"></div>
-                        </div>
-                        <div class="row"><div style="width:100%"><label>Summary</label><textarea name="summary" required placeholder="One-paragraph summary"></textarea></div></div>
-                        <div class="row">
-                            <div><label>Tags (comma-separated)</label><input name="tags" placeholder="MITRE ATT&CK, Wireshark, Registry"></div>
-                        </div>
-                        <div class="row">
-                            <div><label>Thumbnail (relative to assets/writeups/)</label><input name="thumbnail" placeholder="challenges/My-Room/thumb.png"></div>
-                        </div>
-                        <fieldset style="border:1px solid var(--border); border-radius:6px; padding:12px; margin-bottom:12px;">
-                            <legend style="font-size:.8rem; color:var(--muted); padding:0 6px;">Content source (exactly one)</legend>
-                            <div class="row">
-                                <div style="flex:1 1 100%"><label><input type="radio" name="sourceType" value="readme" checked> GitHub readme/blob URL</label></div>
-                                <div style="flex:1 1 100%"><label><input type="radio" name="sourceType" value="path"> Local markdown path</label></div>
-                                <div style="flex:1 1 100%"><label><input type="radio" name="sourceType" value="url"> External article URL</label></div>
-                            </div>
-                            <div class="row">
-                                <div style="width:100%"><label>Value</label><input name="sourceValue" required placeholder="https://github.com/.../blob/main/.../report.md"></div>
-                            </div>
-                        </fieldset>
-                        <div class="btn-grid">
-                            <button type="submit" class="btn btn-primary">Add Writeup</button>
-                        </div>
-                    </form>
+                    <form class="rs-admin-form" id="writeupForm">
+
+
+
+
+
+
+<div class="rs-admin-row"><div><label>ID (unique, lowercase, hyphens)</label><input name="id" placeholder="my-writeup" required=""/></div><div><label>Category</label>
+<select id="wrCat" name="category">
+<option value="challenges">Challenges</option>
+<option value="ctf">CTFs</option>
+<option value="soc-simulator">SOC Simulator</option>
+<option value="articles">Articles</option>
+</select>
+</div></div><div class="rs-admin-row"><div><label>Title</label><input name="title" required=""/></div><div><label>Platform</label><input name="platform" placeholder="TryHackMe, LinkedIn, etc."/></div></div><div class="rs-admin-row"><div><label>Date (YYYY-MM or YYYY-MM-DD)</label><input name="date" placeholder="2026-01"/></div><div><label>Tags (comma-separated)</label><input name="tags" placeholder="MITRE ATT&amp;CK, Wireshark, Registry"/></div></div><div class="rs-admin-row"><div style="width:100%"><label>Summary</label><textarea name="summary" placeholder="One-paragraph summary" required=""></textarea></div></div><div class="rs-admin-row"><div><label>Thumbnail (relative to assets/writeups/)</label><input name="thumbnail" placeholder="challenges/My-Room/thumb.png"/></div></div><fieldset style="border:1px solid var(--border); border-radius:6px; padding:12px; margin-bottom:12px;">
+<legend style="font-size:.8rem; color:var(--muted); padding:0 6px;">Content source (exactly one)</legend>
+<div class="rs-admin-row">
+<div style="flex:1 1 100%"><label><input checked="" name="sourceType" type="radio" value="readme"/> GitHub readme/blob URL</label></div>
+<div style="flex:1 1 100%"><label><input name="sourceType" type="radio" value="path"/> Local markdown path</label></div>
+<div style="flex:1 1 100%"><label><input name="sourceType" type="radio" value="url"/> External article URL</label></div>
+</div>
+<div class="rs-admin-row">
+<div style="width:100%"><label>Value</label><input name="sourceValue" placeholder="https://github.com/.../blob/main/.../report.md" required=""/></div>
+</div>
+</fieldset>
+<div class="rs-admin-submit">
+<button class="btn btn-primary" type="submit">Add Writeup</button>
+</div>
+</form>
                     <div id="writeupPreview" class="preview-card hidden"></div>
                 </div>
 
                 <div class="card edit-mode hidden" id="writeupEditWrap">
                     <h3 id="writeupEditTitle">Edit Writeup</h3>
-                    <form id="writeupEditForm" class="form-grid">
-                        <input type="hidden" name="idx">
-                        <div class="row">
-                            <div><label>ID</label><input name="id" required></div>
-                            <div><label>Category</label><select name="category">
-                                <option value="challenges">Challenges</option>
-                                <option value="ctf">CTFs</option>
-                                <option value="soc-simulator">SOC Simulator</option>
-                                <option value="articles">Articles</option>
-                            </select></div>
-                        </div>
-                        <div class="row">
-                            <div><label>Title</label><input name="title" required></div>
-                            <div><label>Platform</label><input name="platform"></div>
-                        </div>
-                        <div class="row"><div><label>Date</label><input name="date"></div><div><label>Tags</label><input name="tags"></div></div>
-                        <div class="row"><div style="width:100%"><label>Summary</label><textarea name="summary" required></textarea></div></div>
-                        <div class="row"><div><label>Thumbnail</label><input name="thumbnail"></div><div><label>Source Value</label><input name="sourceValue"></div></div>
-                        <div class="row"><div><label>Source Type</label><select name="sourceType"><option value="readme">readme</option><option value="path">path</option><option value="url">url</option></select></div></div>
-                        <div class="edit-actions">
-                            <button type="submit" class="btn btn-primary">Update Writeup</button>
-                            <button type="button" class="btn btn-ghost" id="writeupEditCancel">Cancel</button>
-                        </div>
-                    </form>
+                    <form class="rs-admin-form" id="writeupEditForm">
+<input name="idx" type="hidden"/>
+
+
+
+
+
+
+<div class="rs-admin-row"><div><label>ID</label><input name="id" required=""/></div><div><label>Category</label><select name="category">
+<option value="challenges">Challenges</option>
+<option value="ctf">CTFs</option>
+<option value="soc-simulator">SOC Simulator</option>
+<option value="articles">Articles</option>
+</select></div></div><div class="rs-admin-row"><div><label>Title</label><input name="title" required=""/></div><div><label>Platform</label><input name="platform"/></div></div><div class="rs-admin-row"><div><label>Date</label><input name="date"/></div><div><label>Tags</label><input name="tags"/></div></div><div class="rs-admin-row"><div style="width:100%"><label>Summary</label><textarea name="summary" required=""></textarea></div></div><div class="rs-admin-row"><div><label>Thumbnail</label><input name="thumbnail"/></div></div><div class="rs-admin-row"><div><label>Source Type</label><select name="sourceType"><option value="readme">readme</option><option value="path">path</option><option value="url">url</option></select></div><div><label>Source Value</label><input name="sourceValue"/></div></div><div class="rs-admin-edit-actions">
+<button class="btn btn-primary" type="submit">Update Writeup</button>
+<button class="btn btn-ghost" id="writeupEditCancel" type="button">Cancel</button>
+</div>
+</form>
                     <div id="writeupEditPreview" class="preview-card"></div>
                 </div>
 
                 <div class="card">
                     <h2>Existing Writeups</h2>
                     <ul class="list" id="writeupsList"></ul>
-                    <p class="muted" id="writeupsEmpty" class="hidden">No writeups yet.</p>
+                    <p class="muted hidden" id="writeupsEmpty">No writeups yet.</p>
                 </div>
             </section>
 
             <footer class="footer">
-                Commits go to <code>main</code> → GitHub Pages auto-deploys. No build step.
+                Commits go to <code>main</code> → GitHub Pages auto-deploys. No build step. <span style="white-space:nowrap">· UI v4 — desktop layout</span>
             </footer>
         </div>
     </div>
