@@ -19,6 +19,9 @@
     if (!grid) return;
 
     grid.innerHTML = '';
+    // Set dynamic columns: 3 for 6 or fewer, 4 for 7-8+
+    const cols = SKILLS.length > 6 ? 4 : 3;
+    grid.style.setProperty('--cols', cols);
 
     SKILLS.forEach((sk, idx) => {
         const card = document.createElement('div');

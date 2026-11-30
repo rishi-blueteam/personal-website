@@ -940,3 +940,45 @@
         min-height: 46px;
     }
 }
+
+/* ---------- ADAPTIVE SKILL CARD LAYOUT ---------- */
+/* Six half-columns create three equal cards and allow centered partial rows. */
+.skills-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: stretch;
+}
+.skills-grid > .skill-card {
+    grid-column: span 2;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
+.skills-grid > .skill-card:last-child:nth-child(3n + 1) { grid-column: 3 / span 2; }
+.skills-grid > .skill-card:nth-last-child(2):nth-child(3n + 1) { grid-column: 2 / span 2; }
+
+/* Wide desktops: seven or more cards use four columns, except nine (3 x 3). */
+@media (min-width: 1200px) {
+    .skills-grid:has(> .skill-card:nth-child(7)):not(:has(> .skill-card:nth-child(9):last-child)) {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+    .skills-grid:has(> .skill-card:nth-child(7)):not(:has(> .skill-card:nth-child(9):last-child)) > .skill-card { grid-column: span 2; }
+    /* 7, 11, 15 ...: center the final three cards. */
+    .skills-grid:has(> .skill-card:nth-child(7)):not(:has(> .skill-card:nth-child(9):last-child)) > .skill-card:nth-last-child(3):nth-child(4n + 1) { grid-column: 2 / span 2; }
+    /* 10, 14, 18 ...: balance the final six cards into two rows of three. */
+    .skills-grid:has(> .skill-card:nth-child(10)):has(> .skill-card:last-child:nth-child(4n + 2)) > .skill-card:nth-last-child(6),
+    .skills-grid:has(> .skill-card:nth-child(10)):has(> .skill-card:last-child:nth-child(4n + 2)) > .skill-card:nth-last-child(3) { grid-column: 2 / span 2; }
+    /* 13, 17, 21 ...: balance the final five cards into rows of three and two. */
+    .skills-grid:has(> .skill-card:nth-child(13)):has(> .skill-card:last-child:nth-child(4n + 1)) > .skill-card:nth-last-child(5) { grid-column: 2 / span 2; }
+    .skills-grid:has(> .skill-card:nth-child(13)):has(> .skill-card:last-child:nth-child(4n + 1)) > .skill-card:nth-last-child(2) { grid-column: 3 / span 2; }
+}
+@media (max-width: 1050px) {
+    .skills-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .skills-grid > .skill-card:nth-child(n),
+    .skills-grid > .skill-card:nth-last-child(n):nth-child(n) { grid-column: span 2; }
+    .skills-grid > .skill-card:last-child:nth-child(odd) { grid-column: 2 / span 2; }
+}
+@media (max-width: 700px) {
+    .skills-grid { grid-template-columns: minmax(0, 1fr); }
+    .skills-grid > .skill-card:nth-child(n),
+    .skills-grid > .skill-card:nth-last-child(n):nth-child(n) { grid-column: 1 / -1; }
+}

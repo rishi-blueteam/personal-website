@@ -65,3 +65,45 @@
 @media (max-width: 800px)  { .sk-head { flex-direction: column; } .sk-flow { margin-top: 0; } }
 @media (max-width: 650px)  { .sk-page { padding: 100px 18px 70px; } .sk-grid { grid-template-columns: 1fr; margin-top: 34px; } .sk-flow { white-space: normal; } }
 @media (prefers-reduced-motion: reduce) { .sk-card { transition: none; } .sk-card.is-pending { opacity: 1; transform: none; } }
+
+/* ---------- ADAPTIVE SKILL CARD LAYOUT ---------- */
+/* Six half-columns create three equal cards and allow centered partial rows. */
+.sk-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: stretch;
+}
+.sk-grid > .sk-card {
+    grid-column: span 2;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
+.sk-grid > .sk-card:last-child:nth-child(3n + 1) { grid-column: 3 / span 2; }
+.sk-grid > .sk-card:nth-last-child(2):nth-child(3n + 1) { grid-column: 2 / span 2; }
+
+/* Wide desktops: seven or more cards use four columns, except nine (3 x 3). */
+@media (min-width: 1200px) {
+    .sk-grid:has(> .sk-card:nth-child(7)):not(:has(> .sk-card:nth-child(9):last-child)) {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+    .sk-grid:has(> .sk-card:nth-child(7)):not(:has(> .sk-card:nth-child(9):last-child)) > .sk-card { grid-column: span 2; }
+    /* 7, 11, 15 ...: center the final three cards. */
+    .sk-grid:has(> .sk-card:nth-child(7)):not(:has(> .sk-card:nth-child(9):last-child)) > .sk-card:nth-last-child(3):nth-child(4n + 1) { grid-column: 2 / span 2; }
+    /* 10, 14, 18 ...: balance the final six cards into two rows of three. */
+    .sk-grid:has(> .sk-card:nth-child(10)):has(> .sk-card:last-child:nth-child(4n + 2)) > .sk-card:nth-last-child(6),
+    .sk-grid:has(> .sk-card:nth-child(10)):has(> .sk-card:last-child:nth-child(4n + 2)) > .sk-card:nth-last-child(3) { grid-column: 2 / span 2; }
+    /* 13, 17, 21 ...: balance the final five cards into rows of three and two. */
+    .sk-grid:has(> .sk-card:nth-child(13)):has(> .sk-card:last-child:nth-child(4n + 1)) > .sk-card:nth-last-child(5) { grid-column: 2 / span 2; }
+    .sk-grid:has(> .sk-card:nth-child(13)):has(> .sk-card:last-child:nth-child(4n + 1)) > .sk-card:nth-last-child(2) { grid-column: 3 / span 2; }
+}
+@media (max-width: 1000px) {
+    .sk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .sk-grid > .sk-card:nth-child(n),
+    .sk-grid > .sk-card:nth-last-child(n):nth-child(n) { grid-column: span 2; }
+    .sk-grid > .sk-card:last-child:nth-child(odd) { grid-column: 2 / span 2; }
+}
+@media (max-width: 650px) {
+    .sk-grid { grid-template-columns: minmax(0, 1fr); }
+    .sk-grid > .sk-card:nth-child(n),
+    .sk-grid > .sk-card:nth-last-child(n):nth-child(n) { grid-column: 1 / -1; }
+}
