@@ -70,9 +70,10 @@ window.SKILLS_CONFIG = {
             "title": "Cyber Frameworks",
             "desc": "Following industry standards and frameworks.",
             "skills": [
-                "NIST",
-                "Pyramid of Pain",
-                "MITRE ATT&CK"
+                "MITRE ATT&CK",
+                "Cyber-Kill Chain",
+                "NIST Incident Response",
+                "Pyramid of Pain"
             ],
             "icon": "layers",
             "mark": "columns",
