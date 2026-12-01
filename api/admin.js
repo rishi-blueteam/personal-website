@@ -24,26 +24,49 @@
      - Rotating ADMIN_SECRET in Vercel instantly revokes all sessions.
    ===================================================================== */
 
+
+/* ================================================================
+   R_SECOPS ADMIN API
+   Mandatory TOTP MFA and Redis replay protection
+   ================================================================ */
+
 import crypto from "node:crypto";
 
-/* ----- config (all from Vercel env vars, no secrets in the repo) ----- */
+/* ---------- ENVIRONMENT VARIABLES ---------- */
+
 const OWNER = process.env.GITHUB_OWNER || "rishi-blueteam";
 const REPO = process.env.GITHUB_REPO || "personal-website";
 const BRANCH = process.env.GITHUB_BRANCH || "main";
+
 const TOKEN = process.env.GITHUB_TOKEN;
 const SECRET = process.env.ADMIN_SECRET;
+const SESSION_SECRET = process.env.SESSION_SECRET;
+const TOTP_SECRET = process.env.ADMIN_TOTP_SECRET;
+
+const REDIS_URL =
+    process.env.UPSTASH_REDIS_REST_URL ||
+    process.env.KV_REST_API_URL;
+
+const REDIS_TOKEN =
+    process.env.UPSTASH_REDIS_REST_TOKEN ||
+    process.env.KV_REST_API_TOKEN;
+
 const BASE = "https://api.github.com";
 
-/* Token settings */
-const TOKEN_TTL_SECONDS = 86400; // 24 hours
-const TOKEN_LABEL = "r-secops-admin";
+/* ---------- SESSION CONFIGURATION ---------- */
 
-/* The ONLY files this API may read or commit. Anything else is refused. */
+// 30-minute absolute session lifetime
+const TOKEN_TTL_SECONDS = 1800;
+
+/* ---------- FILE ALLOWLIST ---------- */
+
 const ALLOWED = new Set([
     "js/skills-data.js",
     "js/projects-data.js",
     "js/writeups-data.js",
 ]);
+
+/* ---------- GITHUB API HEADERS ---------- */
 
 const ghHeaders = () => ({
     "Authorization": `Bearer ${TOKEN}`,
@@ -52,146 +75,681 @@ const ghHeaders = () => ({
     "User-Agent": "r-secops-admin",
 });
 
+/* ---------- RESPONSE HELPER ---------- */
+
 function json(res, status, obj) {
     res.statusCode = status;
-    res.setHeader("Content-Type", "application/json");
+
+    res.setHeader(
+        "Content-Type",
+        "application/json"
+    );
+
     res.end(JSON.stringify(obj));
 }
 
-/* -------- Token crypto (stateless, expiring, HMAC-signed) -------- */
+/* ================================================================
+   1. CRYPTOGRAPHIC SESSION MANAGEMENT
+   ================================================================ */
 
-function nowSec() { return Math.floor(Date.now() / 1000); }
-
-function signToken(ts) {
-    const payload = ts + ":" + TOKEN_LABEL;
-    const sig = crypto.createHmac("sha256", SECRET).update(payload).digest("hex");
-    return ts + "." + sig;
+function nowSec() {
+    return Math.floor(Date.now() / 1000);
 }
 
-function parseToken(token) {
-    if (typeof token !== "string") return null;
-    const i = token.indexOf(".");
-    if (i <= 0 || i === token.length - 1) return null;
-    const ts = Number(token.slice(0, i));
-    const sig = token.slice(i + 1);
-    if (!Number.isFinite(ts) || sig.length !== 64) return null;
-    const expected = signToken(ts);
-    if (!crypto.timingSafeEqual(Buffer.from(token), Buffer.from(expected))) return null;
-    return ts;
+function equal(a, b) {
+    const x = Buffer.from(a);
+    const y = Buffer.from(b);
+
+    return (
+        x.length === y.length &&
+        crypto.timingSafeEqual(x, y)
+    );
 }
 
-function isTokenValid(token) {
-    const ts = parseToken(token);
-    if (ts === null) return false;
-    return nowSec() - ts < TOKEN_TTL_SECONDS;
-}
+/* Constant-time password verification */
 
-function freshToken() {
-    return signToken(nowSec());
-}
-
-/* Constant-time compare for the login secret so the check leaks no timing. */
 function secretsMatch(submitted, expected) {
-    const a = Buffer.from(String(submitted));
-    const b = Buffer.from(String(expected));
-    if (a.length !== b.length) {
-        const pad = Buffer.alloc(a.length);
-        crypto.timingSafeEqual(pad, pad);
+
+    if (
+        typeof submitted !== "string" ||
+        submitted.length > 1024
+    ) {
         return false;
     }
-    return crypto.timingSafeEqual(a, b);
+
+    const hash = x =>
+        crypto.createHash("sha256")
+            .update(x)
+            .digest();
+
+    return crypto.timingSafeEqual(
+        hash(submitted),
+        hash(expected)
+    );
 }
 
-function validFile(f) {
-    return typeof f === "string" && ALLOWED.has(f);
+/* Generate a new authenticated session */
+
+function freshToken() {
+
+    const payload =
+        `v2.${nowSec()}.${crypto.randomBytes(16).toString("hex")}`;
+
+    const signature = crypto
+        .createHmac("sha256", SESSION_SECRET)
+        .update(payload)
+        .digest("hex");
+
+    return payload + "." + signature;
 }
 
-/* Attach fresh token to successful responses so the client can extend the session */
-function jsonWithToken(res, status, obj) {
-    const t = freshToken();
-    json(res, status, { ...obj, token: t });
-}
+/* Validate session token */
 
-export default async function handler(req, res) {
-    if (req.method === "OPTIONS") {
-        res.setHeader("Access-Control-Allow-Origin", "*");
-        res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
-        res.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization");
-        res.setHeader("Access-Control-Max-Age", "86400");
-        res.end();
-        return;
+function isTokenValid(token) {
+
+    if (
+        typeof token !== "string" ||
+        !/^v2\.\d{10}\.[a-f0-9]{32}\.[a-f0-9]{64}$/.test(token)
+    ) {
+        return false;
     }
 
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization");
+    const [version, ts, nonce, sig] = token.split(".");
+
+    const age = nowSec() - Number(ts);
+
+    if (
+        age < 0 ||
+        age >= TOKEN_TTL_SECONDS
+    ) {
+        return false;
+    }
+
+    const expected = crypto
+        .createHmac("sha256", SESSION_SECRET)
+        .update(`${version}.${ts}.${nonce}`)
+        .digest("hex");
+
+    return equal(sig, expected);
+}
+
+/* ================================================================
+   2. GOOGLE AUTHENTICATOR TOTP VERIFICATION
+
+   RFC 4648 - Base32
+   RFC 4226 - HOTP
+   RFC 6238 - TOTP
+
+   Algorithm: HMAC-SHA1
+   Digits: 6
+   Interval: 30 seconds
+   ================================================================ */
+
+/* Decode Base32 secret */
+
+function decodeBase32(secret) {
+
+    const value = secret
+        .trim()
+        .toUpperCase()
+        .replace(/=+$/, "");
+
+    if (!/^[A-Z2-7]+$/.test(value)) {
+        throw new Error("Invalid TOTP configuration");
+    }
+
+    let bits = 0;
+    let acc = 0;
+
+    const bytes = [];
+
+    for (const c of value) {
+
+        acc =
+            (acc << 5) |
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c);
+
+        bits += 5;
+
+        if (bits >= 8) {
+
+            bits -= 8;
+
+            bytes.push(
+                (acc >>> bits) & 255
+            );
+        }
+    }
+
+    if (bytes.length < 20) {
+        throw new Error("TOTP secret too short");
+    }
+
+    return Buffer.from(bytes);
+}
+
+/* Verify authenticator code */
+
+function matchingStep(otp, key) {
+
+    if (
+        typeof otp !== "string" ||
+        !/^\d{6}$/.test(otp)
+    ) {
+        return null;
+    }
+
+    const step = Math.floor(nowSec() / 30);
+
+    /*
+       Accept the current and previous time step.
+       This accommodates codes entered near rollover.
+    */
+
+    for (const candidate of [step, step - 1]) {
+
+        const counter = Buffer.alloc(8);
+
+        counter.writeBigUInt64BE(
+            BigInt(candidate)
+        );
+
+        const digest = crypto
+            .createHmac("sha1", key)
+            .update(counter)
+            .digest();
+
+        const offset =
+            digest[digest.length - 1] & 15;
+
+        const code = String(
+            (
+                digest.readUInt32BE(offset) &
+                0x7fffffff
+            ) % 1000000
+        ).padStart(6, "0");
+
+        if (equal(otp, code)) {
+            return candidate;
+        }
+    }
+
+    return null;
+}
+
+/* ================================================================
+   3. REDIS OTP REPLAY PROTECTION
+   ================================================================ */
+
+async function claimOtp(step, key) {
+
+    /*
+       Generate a namespace associated with the
+       enrolled TOTP secret.
+    */
+
+    const scope = crypto
+        .createHash("sha256")
+        .update(key)
+        .digest("hex")
+        .slice(0, 32);
+
+    const url = new URL(REDIS_URL);
+
+    if (url.protocol !== "https:") {
+        throw new Error("Redis must use HTTPS");
+    }
+
+    /*
+       Atomic Redis operation:
+
+       SET key 1 NX EX 120
+
+       NX: Only set if the key does not exist.
+       EX: Automatically expire after 120 seconds.
+
+       Prevents the same OTP time step from
+       being accepted multiple times.
+    */
+
+    const response = await fetch(url, {
+
+        method: "POST",
+
+        headers: {
+            Authorization: `Bearer ${REDIS_TOKEN}`,
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify([
+            "SET",
+            `r-secops:mfa:${scope}:${step}`,
+            "1",
+            "NX",
+            "EX",
+            120
+        ]),
+
+        signal: AbortSignal.timeout(5000)
+    });
+
+    if (!response.ok) {
+        throw new Error("Redis unavailable");
+    }
+
+    const data = await response.json();
+
+    if (
+        data.error ||
+        !Object.hasOwn(data, "result")
+    ) {
+        throw new Error("Redis command failed");
+    }
+
+    /* OTP successfully claimed */
+
+    if (data.result === "OK") {
+        return true;
+    }
+
+    /* OTP time step already used */
+
+    if (data.result === null) {
+        return false;
+    }
+
+    throw new Error("Unexpected Redis response");
+}
+
+/* ================================================================
+   4. FILE AUTHORIZATION
+   ================================================================ */
+
+function validFile(f) {
+
+    return (
+        typeof f === "string" &&
+        ALLOWED.has(f)
+    );
+}
+
+/*
+   Retained CRUD response helper.
+
+   Sessions are no longer refreshed automatically.
+*/
+
+function jsonWithToken(res, status, obj) {
+    json(res, status, obj);
+}
+
+/* ================================================================
+   5. MAIN API HANDLER
+   ================================================================ */
+
+export default async function handler(req, res) {
+
+    /* Prevent caching of sensitive API responses */
+
+    res.setHeader(
+        "Cache-Control",
+        "no-store"
+    );
+
+    /* HTTP method allowlist */
+
+    if (
+        !["GET", "POST", "OPTIONS"].includes(req.method)
+    ) {
+
+        return json(res, 405, {
+            ok: false,
+            error: "method not allowed"
+        });
+    }
+
+    if (req.method === "OPTIONS") {
+        res.statusCode = 204;
+        return res.end();
+    }
+
+    /* ---------- SECURITY CONFIGURATION CHECK ---------- */
+
+    if (
+        !SECRET ||
+        !TOKEN ||
+        !/^[a-fA-F0-9]{64}$/.test(SESSION_SECRET || "") ||
+        SESSION_SECRET === SECRET ||
+        !TOTP_SECRET ||
+        !REDIS_URL ||
+        !REDIS_TOKEN
+    ) {
+
+        return json(res, 503, {
+            ok: false,
+            error: "authentication service unavailable"
+        });
+    }
+
+    /* Decode TOTP secret */
+
+    let key;
+
+    try {
+
+        key = decodeBase32(TOTP_SECRET);
+
+    } catch {
+
+        return json(res, 503, {
+            ok: false,
+            error: "authentication service unavailable"
+        });
+    }
+
+    /* ---------- REQUEST BODY VALIDATION ---------- */
 
     let body = {};
+
     if (req.method === "POST") {
-        try { body = req.body && Object.keys(req.body).length ? req.body : JSON.parse(req.body || "{}"); }
-        catch (e) { return json(res, 400, { ok: false, error: "invalid JSON body" }); }
+
+        try {
+
+            body =
+                typeof req.body === "string"
+                    ? JSON.parse(req.body)
+                    : (req.body ?? {});
+
+            if (
+                !body ||
+                typeof body !== "object" ||
+                Array.isArray(body)
+            ) {
+                throw new Error();
+            }
+
+        } catch {
+
+            return json(res, 400, {
+                ok: false,
+                error: "invalid JSON body"
+            });
+        }
     }
 
     const q = req.query || {};
 
-    /* ---------- 1. LOG IN ---------- */
-    if (req.method === "POST" && !q.token && body.secret) {
-        if (!SECRET || !TOKEN) return json(res, 500, { ok: false, error: "admin secret or GitHub token not configured on the server" });
-        if (!secretsMatch(body.secret, SECRET)) return json(res, 401, { ok: false, error: "wrong secret" });
-        return json(res, 200, { ok: true, token: freshToken() });
-    }
+    /* Authentication through Authorization header only */
 
-    /* ---------- require a valid, unexpired token for everything else ---------- */
-    const token = (q.token || body.token || (req.headers.authorization || "").replace(/^Bearer\s+/i, "")) || "";
-    if (!isTokenValid(token)) return json(res, 401, { ok: false, error: "unauthorized or session expired" });
+    const token =
+        typeof req.headers.authorization === "string"
+            ? req.headers.authorization.replace(
+                /^Bearer\s+/i,
+                ""
+            )
+            : "";
 
-    /* ---------- 2. PING (returns fresh token for sliding window) ---------- */
-    if (req.method === "GET" && !q.file && !body.file) {
-        return jsonWithToken(res, 200, { ok: true, ping: true, repo: `${OWNER}/${REPO}@${BRANCH}` });
-    }
+    /* ========================================================
+       6. MULTI-FACTOR LOGIN
+       ======================================================== */
 
-    /* ---------- 3. READ a file ---------- */
-    if (req.method === "GET" && q.file) {
-        const file = q.file;
-        if (!validFile(file)) return json(res, 400, { ok: false, error: "file not in the allow-list" });
-        const url = `${BASE}/repos/${OWNER}/${REPO}/contents/${file}?ref=${encodeURIComponent(BRANCH)}`;
-        const r = await fetch(url, { headers: ghHeaders() });
-        if (!r.ok) return jsonWithToken(res, 502, { ok: false, error: "GitHub read failed", detail: await r.text() });
-        const d = await r.json();
-        const text = Buffer.from(d.content || "", "base64").toString("utf8");
-        return jsonWithToken(res, 200, { ok: true, file, content: text, sha: d.sha, updatedAt: d.updated_at });
-    }
+    if (
+        req.method === "POST" &&
+        Object.hasOwn(body, "secret")
+    ) {
 
-    /* ---------- 4. COMMIT a file ---------- */
-    if (req.method === "POST" && (q.file || body.file)) {
-        const file = q.file || body.file;
-        if (!validFile(file)) return jsonWithToken(res, 400, { ok: false, error: "file not in the allow-list" });
-        const content = typeof body.content === "string" ? body.content : JSON.stringify(body, null, 2);
-        if (content.length > 500_000) return jsonWithToken(res, 400, { ok: false, error: "content too large" });
+        /* Factor 1: Verify admin password */
 
-        // 1) fetch current sha (file may not exist yet -> create)
-        const readUrl = `${BASE}/repos/${OWNER}/${REPO}/contents/${file}?ref=${encodeURIComponent(BRANCH)}`;
-        const rr = await fetch(readUrl, { headers: ghHeaders() });
-        let sha = null;
-        if (rr.ok) { const d = await rr.json(); sha = d.sha; }
-        else if (rr.status !== 404) return jsonWithToken(res, 502, { ok: false, error: "GitHub read failed", detail: await rr.text() });
+        if (!secretsMatch(body.secret, SECRET)) {
 
-        // 2) commit
-        const crUrl = `${BASE}/repos/${OWNER}/${REPO}/contents/${file}`;
-        const payload = {
-            message: body.message || `[admin] update ${file}`,
-            content: Buffer.from(content, "utf8").toString("base64"),
-            branch: BRANCH,
-        };
-        if (sha) payload.sha = sha;
-        const cr = await fetch(crUrl, {
-            method: "PUT",
-            headers: ghHeaders(),
-            body: JSON.stringify(payload),
+            return json(res, 401, {
+                ok: false,
+                error: "invalid credentials or code"
+            });
+        }
+
+        /* Factor 2: Verify authenticator code */
+
+        const step = matchingStep(body.otp, key);
+
+        if (step === null) {
+
+            return json(res, 401, {
+                ok: false,
+                error: "invalid credentials or code"
+            });
+        }
+
+        /* Check OTP replay protection */
+
+        try {
+
+            if (!await claimOtp(step, key)) {
+
+                return json(res, 401, {
+                    ok: false,
+                    error: "invalid credentials or code"
+                });
+            }
+
+        } catch {
+
+            console.error(
+                "admin_mfa_storage_unavailable"
+            );
+
+            return json(res, 503, {
+                ok: false,
+                error: "authentication service unavailable"
+            });
+        }
+
+        /* Both authentication factors verified */
+
+        return json(res, 200, {
+            ok: true,
+            token: freshToken()
         });
-        if (!cr.ok) return jsonWithToken(res, 502, { ok: false, error: "GitHub commit failed", detail: await cr.text() });
-        const cd = await cr.json();
-        return jsonWithToken(res, 200, { ok: true, created: !sha, commit: cd.commit && cd.commit.sha, url: cd.content && cd.content.html_url });
     }
 
-    return json(res, 404, { ok: false, error: "unknown admin route" });
+    /* ========================================================
+       7. AUTHENTICATE ALL OTHER API REQUESTS
+       ======================================================== */
+
+    if (!isTokenValid(token)) {
+
+        return json(res, 401, {
+            ok: false,
+            error: "unauthorized or session expired"
+        });
+    }
+
+    /* ---------- SESSION PING ---------- */
+
+    if (
+        req.method === "GET" &&
+        !q.file &&
+        !body.file
+    ) {
+
+        return jsonWithToken(res, 200, {
+            ok: true,
+            ping: true,
+            repo: `${OWNER}/${REPO}@${BRANCH}`
+        });
+    }
+
+    /* ========================================================
+       8. READ AN AUTHORIZED GITHUB FILE
+       ======================================================== */
+
+    if (
+        req.method === "GET" &&
+        q.file
+    ) {
+
+        const file = q.file;
+
+        if (!validFile(file)) {
+
+            return json(res, 400, {
+                ok: false,
+                error: "file not in the allow-list"
+            });
+        }
+
+        const url =
+            `${BASE}/repos/${OWNER}/${REPO}/contents/${file}` +
+            `?ref=${encodeURIComponent(BRANCH)}`;
+
+        const r = await fetch(url, {
+            headers: ghHeaders()
+        });
+
+        if (!r.ok) {
+
+            return jsonWithToken(res, 502, {
+                ok: false,
+                error: "GitHub read failed",
+                detail: await r.text()
+            });
+        }
+
+        const d = await r.json();
+
+        const text = Buffer.from(
+            d.content || "",
+            "base64"
+        ).toString("utf8");
+
+        return jsonWithToken(res, 200, {
+            ok: true,
+            file,
+            content: text,
+            sha: d.sha,
+            updatedAt: d.updated_at
+        });
+    }
+
+    /* ========================================================
+       9. COMMIT AN AUTHORIZED GITHUB FILE
+       ======================================================== */
+
+    if (
+        req.method === "POST" &&
+        (q.file || body.file)
+    ) {
+
+        const file = q.file || body.file;
+
+        /* File authorization */
+
+        if (!validFile(file)) {
+
+            return jsonWithToken(res, 400, {
+                ok: false,
+                error: "file not in the allow-list"
+            });
+        }
+
+        const content =
+            typeof body.content === "string"
+                ? body.content
+                : JSON.stringify(body, null, 2);
+
+        /* Content size restriction */
+
+        if (content.length > 500_000) {
+
+            return jsonWithToken(res, 400, {
+                ok: false,
+                error: "content too large"
+            });
+        }
+
+        /* Retrieve current file SHA */
+
+        const readUrl =
+            `${BASE}/repos/${OWNER}/${REPO}/contents/${file}` +
+            `?ref=${encodeURIComponent(BRANCH)}`;
+
+        const rr = await fetch(readUrl, {
+            headers: ghHeaders()
+        });
+
+        let sha = null;
+
+        if (rr.ok) {
+
+            const d = await rr.json();
+            sha = d.sha;
+
+        } else if (rr.status !== 404) {
+
+            return jsonWithToken(res, 502, {
+                ok: false,
+                error: "GitHub read failed",
+                detail: await rr.text()
+            });
+        }
+
+        /* Prepare GitHub commit */
+
+        const crUrl =
+            `${BASE}/repos/${OWNER}/${REPO}/contents/${file}`;
+
+        const payload = {
+
+            message:
+                body.message ||
+                `[admin] update ${file}`,
+
+            content: Buffer.from(
+                content,
+                "utf8"
+            ).toString("base64"),
+
+            branch: BRANCH
+        };
+
+        if (sha) {
+            payload.sha = sha;
+        }
+
+        /* Commit authorized changes */
+
+        const cr = await fetch(crUrl, {
+
+            method: "PUT",
+
+            headers: ghHeaders(),
+
+            body: JSON.stringify(payload)
+        });
+
+        if (!cr.ok) {
+
+            return jsonWithToken(res, 502, {
+                ok: false,
+                error: "GitHub commit failed",
+                detail: await cr.text()
+            });
+        }
+
+        const cd = await cr.json();
+
+        return jsonWithToken(res, 200, {
+            ok: true,
+            created: !sha,
+            commit: cd.commit && cd.commit.sha,
+            url: cd.content && cd.content.html_url
+        });
+    }
+
+    /* ---------- UNKNOWN ROUTE ---------- */
+
+    return json(res, 404, {
+        ok: false,
+        error: "unknown admin route"
+    });
 }

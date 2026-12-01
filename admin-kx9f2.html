@@ -150,8 +150,10 @@
         <!-- LOGIN VIEW -->
         <div class="login-box card" id="loginView">
             <h1>Admin Console</h1>
-            <p class="subtitle">Enter the secret to continue</p>
+            <p class="subtitle">Enter your password and Google Authenticator code</p>
             <input type="password" id="secretInput" placeholder="Admin secret" autocomplete="off" spellcheck="false">
+            <label for="otpInput" style="text-align:left">Google Authenticator code</label>
+            <input type="text" id="otpInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code">
             <button class="btn btn-primary" id="loginBtn" style="width:100%">Sign in</button>
             <p class="muted" style="margin-top:12px">No links point here. This page lives at a random slug.</p>
         </div>
@@ -161,7 +163,7 @@
             <header style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
                 <div>
                     <h1>Admin Console</h1>
-                    <p class="subtitle">Manage skills, projects, writeups — saves commit directly to GitHub <span style="color:var(--accent);font-size:.75rem">· UI v4</span></p>
+                    <p class="subtitle">Manage skills, projects, writeups — saves commit directly to GitHub <span style="color:var(--accent);font-size:.75rem">· UI v4 + MFA</span></p>
                 </div>
                 <button class="btn btn-ghost" id="signoutBtn" style="margin-top:8px;">Sign out</button>
                 <div id="statusBar" style="flex-basis:100%;"></div>
@@ -358,7 +360,7 @@
             </section>
 
             <footer class="footer">
-                Commits go to <code>main</code> → GitHub Pages auto-deploys. No build step. <span style="white-space:nowrap">· UI v4 — desktop layout</span>
+                Commits go to <code>main</code> → Vercel auto-deploys. No build step. <span style="white-space:nowrap">· UI v4 + MFA — desktop layout</span>
             </footer>
         </div>
     </div>
@@ -394,17 +396,16 @@
                 if (msg) b.append(el("div", { class: "status " + type }, msg));
             };
 
-            function getToken() { return sessionStorage.getItem("admin_token"); }
-            function setToken(t) { sessionStorage.setItem("admin_token", t); }
-            function clearToken() { sessionStorage.removeItem("admin_token"); }
+            function getToken() { return sessionStorage.getItem("admin_token_v2"); }
+            function setToken(t) { sessionStorage.setItem("admin_token_v2", t); }
+            function clearToken() { sessionStorage.removeItem("admin_token_v2"); }
 
             async function api(path, opts = {}) {
                 const token = getToken();
                 if (!token) throw new Error("Not authenticated");
                 const url = new URL(API + path, location.origin);
-                if (opts.method !== "POST") url.searchParams.set("token", token);
                 const headers = { "Content-Type": "application/json" };
-                if (opts.method === "POST") headers["Authorization"] = "Bearer " + token;
+                headers["Authorization"] = "Bearer " + token;
                 const res = await fetch(url, { ...opts, headers, credentials: "omit" });
                 const data = await res.json().catch(() => ({}));
                 if (!res.ok || data.ok === false) {
@@ -449,24 +450,28 @@
             $("#loginBtn").addEventListener("click", async () => {
                 const secret = $("#secretInput").value.trim();
                 if (!secret) return toast("Enter the secret", "err");
+                const otp = $("#otpInput").value.trim();
+                if (!/^\d{6}$/.test(otp)) return toast("Enter a six-digit authenticator code", "err");
                 $("#loginBtn").disabled = true; $("#loginBtn").textContent = "Signing in...";
                 try {
                     const res = await fetch(new URL(API, location.origin), {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ secret }),
+                        body: JSON.stringify({ secret, otp }),
                     });
                     const data = await res.json();
                     if (!data.ok) throw new Error(data.error || "Login failed");
                     setToken(data.token);
+                    $("#secretInput").value = "";
                     showAdmin();
                     await loadAll();
                     toast("Signed in");
                 } catch (e) { toast(e.message, "err"); } finally {
+                    $("#otpInput").value = "";
                     $("#loginBtn").disabled = false; $("#loginBtn").textContent = "Sign in";
                 }
             });
-            $("#secretInput").addEventListener("keydown", e => { if (e.key === "Enter") $("#loginBtn").click(); });
+            for (const field of ["#secretInput", "#otpInput"]) $(field).addEventListener("keydown", e => { if (e.key === "Enter" && !$("#loginBtn").disabled) $("#loginBtn").click(); });
 
             function showAdmin() {
                 $("#loginView").classList.add("hidden");
@@ -629,7 +634,7 @@
                 try {
                     statusBar("Committing...", "warn");
                     await writeFile(FILES[fileKey], content, message);
-                    statusBar("Committed — GitHub Pages will deploy in a moment", "ok");
+                    statusBar("Committed — Vercel will deploy in a moment", "ok");
                     toast("Saved & committed");
                     await loadAll();
                 } catch (e) {
