@@ -1,37 +1,5 @@
-/* =====================================================================
-   HIDDEN ADMIN API  (deployed on Vercel — see vercel.json)
-
-   Routes (all under /api/admin):
-     POST  {secret}            -> log in, returns a session token
-     GET   ?token=...          -> ping / verify the session token
-     GET   ?token=...&file=..  -> read one repo file (content + its sha)
-     POST  ?token=...  {file, content, message?}  -> commit a file to the repo
-
-   Env vars (set in Vercel, never in the repo):
-     ADMIN_SECRET      your personal login secret (keep it long)
-     GITHUB_TOKEN      fine-grained token, scoped to THIS repo, Contents: Read & Write
-     GITHUB_OWNER      rishi-blueteam
-     GITHUB_REPO       personal-website
-     GITHUB_BRANCH     main
-
-   Security model:
-     - The page is hidden (random slug, no public link).
-     - Only the token holder can read/commit. The secret lives in Vercel env.
-     - file paths are locked to the allow-list below — a request cannot
-       touch anything else in the repo.
-     - Commit pushes go to GITHUB_BRANCH; GitHub Pages auto-deploys from it.
-     - Session tokens expire after 24h inactivity (sliding window on each request).
-     - Rotating ADMIN_SECRET in Vercel instantly revokes all sessions.
-   ===================================================================== */
-
-
-/* ================================================================
-   R_SECOPS ADMIN API
-   Mandatory TOTP MFA and Redis replay protection
-   ================================================================ */
-
 import crypto from "node:crypto";
-
+import { isIP } from "node:net";
 /* ---------- ENVIRONMENT VARIABLES ---------- */
 
 const OWNER = process.env.GITHUB_OWNER || "rishi-blueteam";
@@ -57,6 +25,16 @@ const BASE = "https://api.github.com";
 
 // 30-minute absolute session lifetime
 const TOKEN_TTL_SECONDS = 1800;
+
+/* ---------- AUTHENTICATION RATE LIMITING ---------- */
+
+const PASSWORD_MAX_ATTEMPTS = 5;
+const OTP_MAX_ATTEMPTS = 5;
+
+const AUTH_WINDOW_SECONDS = 300;
+const AUTH_LOCKOUT_SECONDS = 300;
+
+const AUTH_PREFIX = "r-secops:auth:v1";
 
 /* ---------- FILE ALLOWLIST ---------- */
 
@@ -365,6 +343,301 @@ async function claimOtp(step, key) {
    4. FILE AUTHORIZATION
    ================================================================ */
 
+
+/* ================================================================
+   AUTHENTICATION THROTTLING AND SECURITY LOGGING
+   ================================================================ */
+
+/* ---------- SECURITY EVENT LOGGER ---------- */
+
+function securityEvent(event, severity, details = {}) {
+
+    console.log(JSON.stringify({
+        timestamp: new Date().toISOString(),
+        service: "r-secops-admin",
+        category: "authentication",
+        event,
+        severity,
+        ...details
+    }));
+}
+
+/* ---------- CLIENT IDENTIFICATION ---------- */
+
+function getClientIp(req) {
+
+    const forwarded =
+        req.headers["x-vercel-forwarded-for"] ||
+        req.headers["x-forwarded-for"];
+
+    if (typeof forwarded === "string") {
+
+        const ip = forwarded
+            .split(",")
+            .pop()
+            .trim();
+
+        if (isIP(ip)) {
+            return ip;
+        }
+    }
+
+    return "unknown";
+}
+
+/* ---------- PRIVACY-PRESERVING IP IDENTIFIER ---------- */
+
+function getClientId(req) {
+
+    const ip = getClientIp(req);
+
+    return crypto
+        .createHmac("sha256", SESSION_SECRET)
+        .update(ip)
+        .digest("hex")
+        .slice(0, 32);
+}
+
+/* ---------- REDIS REST COMMAND ---------- */
+
+async function redisAuthCommand(command) {
+
+    const url = new URL(REDIS_URL);
+
+    if (url.protocol !== "https:") {
+        throw new Error("Redis must use HTTPS");
+    }
+
+    const response = await fetch(url, {
+
+        method: "POST",
+
+        headers: {
+            Authorization: `Bearer ${REDIS_TOKEN}`,
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify(command),
+
+        signal: AbortSignal.timeout(5000)
+    });
+
+    if (!response.ok) {
+        throw new Error("Redis unavailable");
+    }
+
+    const data = await response.json();
+
+    if (
+        data.error ||
+        !Object.hasOwn(data, "result")
+    ) {
+        throw new Error("Redis authentication command failed");
+    }
+
+    return data.result;
+}
+
+/* ================================================================
+   ATOMIC AUTHENTICATION ATTEMPT RESERVATION
+
+   Reserves an attempt before credential verification.
+
+   KEYS[1] = Attempt counter
+   KEYS[2] = Temporary lockout
+
+   ARGV[1] = Maximum attempts
+   ARGV[2] = Counting window
+   ARGV[3] = Lockout duration
+   ================================================================ */
+
+const AUTH_RESERVE_SCRIPT = `
+    local lockTTL = redis.call("TTL", KEYS[2])
+
+    if lockTTL > 0 then
+        return {0, lockTTL, 0}
+    end
+
+    local attempts = tonumber(
+        redis.call("GET", KEYS[1]) or "0"
+    )
+
+    if attempts >= tonumber(ARGV[1]) then
+
+        redis.call(
+            "SET",
+            KEYS[2],
+            "1",
+            "EX",
+            ARGV[3]
+        )
+
+        redis.call("DEL", KEYS[1])
+
+        return {0, tonumber(ARGV[3]), attempts}
+    end
+
+    attempts = redis.call("INCR", KEYS[1])
+
+    if attempts == 1 then
+        redis.call("EXPIRE", KEYS[1], ARGV[2])
+    end
+
+    return {1, 0, attempts}
+`;
+
+/* ---------- ATOMIC FAILURE HANDLING ---------- */
+
+const AUTH_FAILURE_SCRIPT = `
+    local lockTTL = redis.call("TTL", KEYS[2])
+
+    if lockTTL > 0 then
+        return {0, lockTTL}
+    end
+
+    local attempts = tonumber(
+        redis.call("GET", KEYS[1]) or "0"
+    )
+
+    if attempts >= tonumber(ARGV[1]) then
+
+        redis.call(
+            "SET",
+            KEYS[2],
+            "1",
+            "EX",
+            ARGV[2]
+        )
+
+        redis.call("DEL", KEYS[1])
+
+        return {0, tonumber(ARGV[2])}
+    end
+
+    return {1, 0}
+`;
+
+/* ---------- AUTHENTICATION KEY GENERATION ---------- */
+
+function authKeys(type, identifier) {
+
+    return [
+        `${AUTH_PREFIX}:${type}:${identifier}:attempts`,
+        `${AUTH_PREFIX}:${type}:${identifier}:lock`
+    ];
+}
+
+/* ---------- RESERVE AUTHENTICATION ATTEMPT ---------- */
+
+async function reserveAuthAttempt(type, identifier) {
+
+    const maxAttempts =
+        type === "password"
+            ? PASSWORD_MAX_ATTEMPTS
+            : OTP_MAX_ATTEMPTS;
+
+    const [attemptKey, lockKey] =
+        authKeys(type, identifier);
+
+    const result = await redisAuthCommand([
+
+        "EVAL",
+        AUTH_RESERVE_SCRIPT,
+        2,
+        attemptKey,
+        lockKey,
+        maxAttempts,
+        AUTH_WINDOW_SECONDS,
+        AUTH_LOCKOUT_SECONDS
+    ]);
+
+    if (!Array.isArray(result) || result.length !== 3) {
+        throw new Error("Invalid rate limiter response");
+    }
+
+    return {
+        allowed: Number(result[0]) === 1,
+        retryAfter: Number(result[1]),
+        attempts: Number(result[2])
+    };
+}
+
+/* ---------- REGISTER FAILED AUTHENTICATION ---------- */
+
+async function registerAuthFailure(type, identifier) {
+
+    const maxAttempts =
+        type === "password"
+            ? PASSWORD_MAX_ATTEMPTS
+            : OTP_MAX_ATTEMPTS;
+
+    const [attemptKey, lockKey] =
+        authKeys(type, identifier);
+
+    const result = await redisAuthCommand([
+
+        "EVAL",
+        AUTH_FAILURE_SCRIPT,
+        2,
+        attemptKey,
+        lockKey,
+        maxAttempts,
+        AUTH_LOCKOUT_SECONDS
+    ]);
+
+    if (!Array.isArray(result) || result.length !== 2) {
+        throw new Error("Invalid failure counter response");
+    }
+
+    return {
+        allowed: Number(result[0]) === 1,
+        retryAfter: Number(result[1])
+    };
+}
+
+/* ---------- RESET FAILURE COUNTER ---------- */
+
+async function resetAuthAttempts(type, identifier) {
+
+    const [attemptKey] = authKeys(type, identifier);
+
+    /*
+       Do not remove an active lockout.
+       Locks must expire automatically.
+    */
+
+    await redisAuthCommand([
+        "DEL",
+        attemptKey
+    ]);
+}
+
+/* ---------- RATE-LIMITED RESPONSE ---------- */
+
+function authRateLimited(res, retryAfter) {
+
+    const seconds = Math.max(
+        1,
+        Math.ceil(retryAfter)
+    );
+
+    res.setHeader(
+        "Retry-After",
+        String(seconds)
+    );
+
+    return json(res, 429, {
+        ok: false,
+        error: "Too many authentication attempts. Try again later.",
+        retryAfter: seconds
+    });
+}
+
+
+
+
+
+
 function validFile(f) {
 
     return (
@@ -489,68 +762,276 @@ export default async function handler(req, res) {
             )
             : "";
 
-    /* ========================================================
-       6. MULTI-FACTOR LOGIN
-       ======================================================== */
 
-    if (
-        req.method === "POST" &&
-        Object.hasOwn(body, "secret")
-    ) {
+/* ========================================================
+   6. MULTI-FACTOR LOGIN WITH BRUTE-FORCE PROTECTION
+   ======================================================== */
 
-        /* Factor 1: Verify admin password */
+if (
+    req.method === "POST" &&
+    Object.hasOwn(body, "secret")
+) {
+
+    const clientId = getClientId(req);
+
+    /*
+       Single administrator account.
+
+       OTP restrictions apply across every IP address,
+       but only after successful password verification.
+    */
+
+    const otpAccountId = "administrator";
+
+    try {
+
+        /* =================================================
+           STAGE 1 - PASSWORD RATE LIMITING
+           ================================================= */
+
+        const passwordLimit =
+            await reserveAuthAttempt(
+                "password",
+                clientId
+            );
+
+        if (!passwordLimit.allowed) {
+
+            securityEvent(
+                "ADMIN_PASSWORD_RATE_LIMITED",
+                "high",
+                {
+                    clientId,
+                    retryAfter: passwordLimit.retryAfter
+                }
+            );
+
+            return authRateLimited(
+                res,
+                passwordLimit.retryAfter
+            );
+        }
+
+        /* ---------- VERIFY PASSWORD ---------- */
 
         if (!secretsMatch(body.secret, SECRET)) {
 
+            const failure =
+                await registerAuthFailure(
+                    "password",
+                    clientId
+                );
+
+            securityEvent(
+                "ADMIN_LOGIN_FAILED_PASSWORD",
+                "low",
+                {
+                    clientId,
+                    attempts: passwordLimit.attempts
+                }
+            );
+
+            if (!failure.allowed) {
+
+                securityEvent(
+                    "ADMIN_PASSWORD_RATE_LIMITED",
+                    "high",
+                    {
+                        clientId,
+                        retryAfter: failure.retryAfter
+                    }
+                );
+
+                return authRateLimited(
+                    res,
+                    failure.retryAfter
+                );
+            }
+
             return json(res, 401, {
                 ok: false,
                 error: "invalid credentials or code"
             });
         }
 
-        /* Factor 2: Verify authenticator code */
+        /*
+           Password verified successfully.
+           Reset password attempt counter.
+        */
 
-        const step = matchingStep(body.otp, key);
+        await resetAuthAttempts(
+            "password",
+            clientId
+        );
+
+        /* =================================================
+           STAGE 2 - OTP RATE LIMITING
+           ================================================= */
+
+        const otpLimit =
+            await reserveAuthAttempt(
+                "otp",
+                otpAccountId
+            );
+
+        if (!otpLimit.allowed) {
+
+            securityEvent(
+                "ADMIN_OTP_RATE_LIMITED",
+                "high",
+                {
+                    clientId,
+                    retryAfter: otpLimit.retryAfter
+                }
+            );
+
+            return authRateLimited(
+                res,
+                otpLimit.retryAfter
+            );
+        }
+
+        /* ---------- VERIFY GOOGLE AUTHENTICATOR ---------- */
+
+        const step = matchingStep(
+            body.otp,
+            key
+        );
 
         if (step === null) {
 
+            const failure =
+                await registerAuthFailure(
+                    "otp",
+                    otpAccountId
+                );
+
+            securityEvent(
+                "ADMIN_LOGIN_FAILED_OTP",
+                "medium",
+                {
+                    clientId,
+                    attempts: otpLimit.attempts
+                }
+            );
+
+            if (!failure.allowed) {
+
+                securityEvent(
+                    "ADMIN_OTP_RATE_LIMITED",
+                    "high",
+                    {
+                        clientId,
+                        retryAfter: failure.retryAfter
+                    }
+                );
+
+                return authRateLimited(
+                    res,
+                    failure.retryAfter
+                );
+            }
+
             return json(res, 401, {
                 ok: false,
                 error: "invalid credentials or code"
             });
         }
 
-        /* Check OTP replay protection */
+        /* =================================================
+           STAGE 3 - OTP REPLAY PROTECTION
+           ================================================= */
 
-        try {
+        const claimed = await claimOtp(
+            step,
+            key
+        );
 
-            if (!await claimOtp(step, key)) {
+        if (!claimed) {
 
-                return json(res, 401, {
-                    ok: false,
-                    error: "invalid credentials or code"
-                });
-            }
+            const failure =
+                await registerAuthFailure(
+                    "otp",
+                    otpAccountId
+                );
 
-        } catch {
-
-            console.error(
-                "admin_mfa_storage_unavailable"
+            securityEvent(
+                "ADMIN_OTP_REPLAY_DETECTED",
+                "medium",
+                {
+                    clientId,
+                    attempts: otpLimit.attempts
+                }
             );
 
-            return json(res, 503, {
+            if (!failure.allowed) {
+
+                securityEvent(
+                    "ADMIN_OTP_RATE_LIMITED",
+                    "high",
+                    {
+                        clientId,
+                        retryAfter: failure.retryAfter
+                    }
+                );
+
+                return authRateLimited(
+                    res,
+                    failure.retryAfter
+                );
+            }
+
+            return json(res, 401, {
                 ok: false,
-                error: "authentication service unavailable"
+                error: "invalid credentials or code"
             });
         }
 
-        /* Both authentication factors verified */
+        /* =================================================
+           STAGE 4 - AUTHENTICATION SUCCESS
+           ================================================= */
+
+        await resetAuthAttempts(
+            "otp",
+            otpAccountId
+        );
+
+        securityEvent(
+            "ADMIN_LOGIN_SUCCESS",
+            "info",
+            {
+                clientId,
+                mfa: true
+            }
+        );
 
         return json(res, 200, {
             ok: true,
             token: freshToken()
         });
+
+    } catch {
+
+        /*
+           Fail closed if Redis or another
+           authentication security dependency fails.
+        */
+
+        securityEvent(
+            "ADMIN_AUTH_SERVICE_UNAVAILABLE",
+            "high",
+            {
+                clientId
+            }
+        );
+
+        return json(res, 503, {
+            ok: false,
+            error: "authentication service unavailable"
+        });
     }
+}
+
 
     /* ========================================================
        7. AUTHENTICATE ALL OTHER API REQUESTS
