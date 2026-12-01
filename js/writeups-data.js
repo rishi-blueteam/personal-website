@@ -152,7 +152,7 @@ window.WRITEUPS_CONFIG = {
                 "Fundamentals"
             ],
             "thumbnail": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-1/Day01.png",
-            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day_1%20-%20Who's_Home.md"
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-1/Day_1%20-%20Who's_Home.md"
         }
     ]
 };
