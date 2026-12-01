@@ -140,9 +140,9 @@ window.WRITEUPS_CONFIG = {
             "views": 312
         },
         {
-            "id": "day_1-aoc",
+            "id": "day-1-aoc",
             "category": "challenges",
-            "title": "AOC-Day_1 2026 : Who's Home",
+            "title": "AOC-Day 1 2026 : Who's Home",
             "platform": "TryHackMe",
             "date": "2026-12-11",
             "summary": "McSkidy stops and takes a deep breath. She has managed to regain access to her SOC (Security Operations Centre), but it seems her worries were true... she's HOME ALONE! With everyone gone, she would expect the cyberspace across Wareville to be silent, but that's not quite the case. From her SOC she has detected signs that she's not quite alone here. This could mean either one of her townspeople also did not fall for the suspicious holiday offer, or... we have an unwanted guest in Wareville. One that means the town harm, and McSkidy is the only one able to stand in their way. Time to get your detective hat on....",
@@ -152,7 +152,7 @@ window.WRITEUPS_CONFIG = {
                 "Fundamentals"
             ],
             "thumbnail": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/AOC_2026_Begins.gif",
-            "url": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day_1%20-%20Who's_Home.md"
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day_1%20-%20Who's_Home.md"
         }
     ]
 };
