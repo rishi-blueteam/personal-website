@@ -1,3 +1,4 @@
+import { parseCatalog, serializeCatalog } from "../server/security/catalog-parser.js";
 import { OWNER, REPO, BRANCH, BASE, TOKEN, SECRET, SESSION_SECRET, TOTP_SECRET, REDIS_URL, REDIS_TOKEN, TOKEN_TTL_SECONDS, ghHeaders, json, decodeBase32, readSession, getClientId, secretsMatch, matchingStep, decideLogin, securityEvent, authRateLimited, createSession, sessionRemainingMs, redirectLogin, revokeSession, setSessionCookie, ADMIN_ORIGIN, validFile, jsonWithToken } from "../server/auth/core.js";
 import { DASHBOARD_HTML } from "../server/dashboard/layout.js";
 import { repositoryActivity } from "../server/services/activity.js";
@@ -216,10 +217,13 @@ export default async function handler(req, res) {
             "base64"
         ).toString("utf8");
 
+        let catalog;
+        try { catalog = parseCatalog(file, text); }
+        catch { return json(res, 502, {ok:false,error:"Invalid remote catalog; editing disabled"}); }
         return jsonWithToken(res, 200, {
             ok: true,
             file,
-            content: text,
+            catalog,
             sha: d.sha,
             updatedAt: d.updated_at
         });
@@ -246,17 +250,12 @@ export default async function handler(req, res) {
             });
         }
 
-        if (typeof body.content !== "string") return json(res,400,{ok:false,error:"content must be a string"});
-        const content = body.content;
-
-        /* Content size restriction */
-
-        if (content.length > 500_000) {
-
-            return jsonWithToken(res, 400, {
-                ok: false,
-                error: "content too large"
-            });
+        let content;
+        try {
+            if (Object.hasOwn(body, "content")) throw new Error("Raw content prohibited");
+            content = serializeCatalog(file, body.catalog);
+        } catch {
+            return json(res,400,{ok:false,error:"Invalid catalog data"});
         }
 
         /* Retrieve current file SHA */
@@ -274,9 +273,13 @@ export default async function handler(req, res) {
         if (rr.ok) {
 
             const d = await rr.json();
+            try {
+                parseCatalog(file, Buffer.from(d.content || "", "base64").toString("utf8"));
+                if (typeof d.sha !== "string" || !d.sha) throw new Error("Missing SHA");
+            } catch { return json(res,502,{ok:false,error:"Invalid remote catalog; save disabled"}); }
             sha = d.sha;
 
-        } else if (rr.status !== 404) {
+        } else {
 
             return jsonWithToken(res, 502, {
                 ok: false,
