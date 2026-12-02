@@ -1,2 +1,47 @@
+# Environment variables and local secrets
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+/secrets/
+/credentials/
 
-mfa_setup.py
+# Local MFA enrollment and product security assessment
+/mfa_setup.py
+/R_SecOps_Product_Security_Dashboard.html
+/R_SecOps_Security/
+/Backups/
+/Evidence/
+/Reports/
+/assessment-backup*.json
+/R_SecOps_*.zip
+
+# Obsolete duplicate admin page
+/html/admin-kx9f2.html
+
+# Generated builds and local Vercel state
+/dist/
+/.vercel/
+/node_modules/
+/coverage/
+/.cache/
+
+# Python local development
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
+
+# Local editor and operating system files
+/.vscode/
+/.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

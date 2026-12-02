@@ -1,0 +1,2 @@
+export const html = "";
+export const script = "            /* ---------- auto-login if token exists ---------- */\n            $$(\".panel form button[type=submit]\").forEach(b=>b.disabled=true);\n            loadAll(); refreshActivity();\n            // Revalidate when a page is restored from browser history.\n            window.addEventListener(\"pagehide\", () => { document.documentElement.style.visibility = \"hidden\"; });\n            window.addEventListener(\"pageshow\", e => { if (e.persisted) location.reload(); });\n        })();\n    ";
