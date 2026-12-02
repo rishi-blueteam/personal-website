@@ -23,7 +23,7 @@ const BASE = "https://api.github.com";
 
 /* ---------- SESSION CONFIGURATION ---------- */
 
-// 30-minute absolute session lifetime
+// Five-minute absolute session lifetime (no sliding renewal)
 const TOKEN_TTL_SECONDS = 300;
 
 /* ---------- AUTHENTICATION RATE LIMITING ---------- */
@@ -110,8 +110,10 @@ function secretsMatch(submitted, expected) {
 const COOKIE_NAME = "__Host-rsecops_session";
 const ADMIN_ORIGIN = "https://www.r-secops.in";
 const LOGIN_PATH = "/admin-kx9f2.html";
-function sessionKey(token) {
-    return "r-secops:session:v3:" + crypto.createHmac("sha256", SESSION_SECRET).update("session:" + token).digest("hex");
+// New namespace deliberately invalidates all legacy v3 sessions.
+const ACTIVE_SESSION_KEY = "r-secops:session:v4:administrator";
+function sessionDigest(token) {
+    return crypto.createHmac("sha256", SESSION_SECRET).update("session:v4:" + token).digest("hex");
 }
 function readSession(req) {
     const raw = req.headers.cookie;
@@ -124,14 +126,40 @@ function readSession(req) {
 function setSessionCookie(res, token, age) {
     res.setHeader("Set-Cookie", `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`);
 }
+// One atomic replacement: only the newest successful session is valid.
+const CREATE_SESSION_SCRIPT = `
+    local previous = redis.call("GET", KEYS[1])
+    redis.call("SET", KEYS[1], ARGV[1], "EX", ARGV[2])
+    return previous and 1 or 0
+`;
+const SESSION_TTL_SCRIPT = `
+    if redis.call("GET", KEYS[1]) ~= ARGV[1] then return -1 end
+    return redis.call("PTTL", KEYS[1])
+`;
+const REVOKE_SESSION_SCRIPT = `
+    if redis.call("GET", KEYS[1]) ~= ARGV[1] then return 0 end
+    return redis.call("DEL", KEYS[1])
+`;
 async function createSession(res) {
     const token = crypto.randomBytes(32).toString("hex");
-    const result = await redisAuthCommand(["SET", sessionKey(token), "1", "NX", "EX", TOKEN_TTL_SECONDS]);
-    if (result !== "OK") throw new Error("Session creation failed");
+    const replaced = await redisAuthCommand(["EVAL", CREATE_SESSION_SCRIPT, 1,
+        ACTIVE_SESSION_KEY, sessionDigest(token), TOKEN_TTL_SECONDS]);
+    if (replaced !== 0 && replaced !== 1) throw new Error("Session creation failed");
     setSessionCookie(res, token, TOKEN_TTL_SECONDS);
+    return replaced === 1;
 }
-async function isTokenValid(token) {
-    return !!token && (await redisAuthCommand(["GET", sessionKey(token)])) === "1";
+async function sessionRemainingMs(token) {
+    if (!token) return -1;
+    const ttl = await redisAuthCommand(["EVAL", SESSION_TTL_SCRIPT, 1,
+        ACTIVE_SESSION_KEY, sessionDigest(token)]);
+    if (!Number.isInteger(ttl)) throw new Error("Invalid session response");
+    return ttl > 0 && ttl <= TOKEN_TTL_SECONDS * 1000 ? ttl : -1;
+}
+async function revokeSession(token) {
+    const result = await redisAuthCommand(["EVAL", REVOKE_SESSION_SCRIPT, 1,
+        ACTIVE_SESSION_KEY, sessionDigest(token)]);
+    if (result !== 0 && result !== 1) throw new Error("Session revocation failed");
+    return result === 1;
 }
 function redirectLogin(res) {
     res.statusCode = 303; res.setHeader("Location", LOGIN_PATH); return res.end();
@@ -829,8 +857,25 @@ const DASHBOARD_HTML = [
     "            };",
     "",
     "            const LOGIN = \"/admin-kx9f2.html\";",
-    "            function showLogin() { location.replace(LOGIN); }",
+    "            const deadline = performance.now() + Math.max(0, __SESSION_REMAINING_MS__ - 1000);",
+    "            let leaving = false;",
+    "            function showLogin() {",
+    "                if (leaving) return;",
+    "                leaving = true;",
+    "                document.documentElement.style.visibility = \"hidden\";",
+    "                location.replace(LOGIN);",
+    "            }",
+    "            function checkDeadline() {",
+    "                if (performance.now() >= deadline) showLogin();",
+    "            }",
+    "            setTimeout(showLogin, Math.max(0, deadline - performance.now()));",
+    "            document.addEventListener(\"visibilitychange\", () => {",
+    "                if (!document.hidden) checkDeadline();",
+    "            });",
+    "            window.addEventListener(\"focus\", checkDeadline);",
     "            async function api(path, opts = {}) {",
+    "                checkDeadline();",
+    "                if (leaving) throw new Error(\"Session expired\");",
     "                const res = await fetch(API + path, { ...opts,",
     "                    headers: { \"Content-Type\": \"application/json\" },",
     "                    credentials: \"same-origin\", cache: \"no-store\" });",
@@ -1275,6 +1320,7 @@ const DASHBOARD_HTML = [
     "            /* ---------- auto-login if token exists ---------- */",
     "            loadAll();",
     "            // Revalidate when a page is restored from browser history.",
+    "            window.addEventListener(\"pagehide\", () => { document.documentElement.style.visibility = \"hidden\"; });",
     "            window.addEventListener(\"pageshow\", e => { if (e.persisted) location.reload(); });",
     "        })();",
     "    </script>",
@@ -1400,9 +1446,9 @@ export default async function handler(req, res) {
                 return authRateLimited(res,retryAfter);
             }
             if (outcome !== "success") return json(res,401,{ok:false,error:"invalid credentials or code"});
-            // Revoke any existing session in this browser before issuing a fresh one.
-            if (token) await redisAuthCommand(["DEL",sessionKey(token)]);
-            await createSession(res);
+            const replaced = await createSession(res);
+            if (replaced) securityEvent("ADMIN_SESSION_REVOKED_BY_LOGIN","info",{clientId});
+            securityEvent("ADMIN_SESSION_CREATED","info",{clientId,ttlSeconds:TOKEN_TTL_SECONDS});
             securityEvent("ADMIN_LOGIN_SUCCESS","info",{clientId,mfa:true});
             return json(res,200,{ok:true});
         } catch {
@@ -1411,15 +1457,19 @@ export default async function handler(req, res) {
         }
     }
     /* Every protected request checks the live Redis session. */
+    let remainingMs;
     try {
-        if (!await isTokenValid(token)) {
-            if (token) setSessionCookie(res,"",0);
+        remainingMs = await sessionRemainingMs(token);
+        if (remainingMs <= 0) {
+            if (token) securityEvent("ADMIN_SESSION_INVALID_OR_EXPIRED","info",{clientId:getClientId(req)});
             if (dashboard) return redirectLogin(res);
             return json(res,401,{ok:false,error:"unauthorized or session expired"});
         }
         if (req.method === "POST" && body.action === "logout") {
-            await redisAuthCommand(["DEL",sessionKey(token)]);
+            const revoked = await revokeSession(token);
+            if (!revoked) return json(res,401,{ok:false,error:"session already expired or replaced"});
             setSessionCookie(res,"",0);
+            securityEvent("ADMIN_SESSION_REVOKED","info",{clientId:getClientId(req),reason:"logout"});
             securityEvent("ADMIN_LOGOUT","info",{clientId:getClientId(req)});
             return json(res,200,{ok:true});
         }
@@ -1429,7 +1479,7 @@ export default async function handler(req, res) {
     if (dashboard) {
         res.statusCode = 200;
         res.setHeader("Content-Type","text/html; charset=utf-8");
-        return res.end(DASHBOARD_HTML);
+        return res.end(DASHBOARD_HTML.replace("__SESSION_REMAINING_MS__", String(remainingMs)));
     }
 
     /* ---------- SESSION PING ---------- */
