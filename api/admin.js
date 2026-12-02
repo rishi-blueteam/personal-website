@@ -24,7 +24,7 @@ const BASE = "https://api.github.com";
 /* ---------- SESSION CONFIGURATION ---------- */
 
 // 30-minute absolute session lifetime
-const TOKEN_TTL_SECONDS = 1800;
+const TOKEN_TTL_SECONDS = 300;
 
 /* ---------- AUTHENTICATION RATE LIMITING ---------- */
 
