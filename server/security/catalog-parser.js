@@ -1,3 +1,4 @@
+import { validateCatalogSchema } from "./catalog-validator.js";
 const CATALOGS = new Map([
     ["js/skills-data.js", ["SKILLS_CONFIG", "skills"]],
     ["js/projects-data.js", ["PROJECTS_CONFIG", "items"]],
@@ -26,13 +27,7 @@ function validate(file, value) {
         }
     }
     walk(value, 0);
-    // Minimum rendering contract; comprehensive field and URL schemas follow in 4.2.
-    const stringArray = x => Array.isArray(x) && x.every(v => typeof v === "string");
-    for (const item of value[list]) {
-        if (!item || typeof item !== "object" || Array.isArray(item) || typeof item.title !== "string" || !stringArray(item[list === "skills" ? "skills" : file.includes("projects") ? "skills" : "tags"])) throw new Error("Invalid catalog item");
-    }
-    if (list === "items" && (!Array.isArray(value.categories) || !value.categories.every(c => c && typeof c.id === "string" && typeof c.label === "string"))) throw new Error("Invalid categories");
-    return value;
+    return validateCatalogSchema(file, value);
 }
 export function parseCatalog(file, text) {
     const [name] = definition(file);

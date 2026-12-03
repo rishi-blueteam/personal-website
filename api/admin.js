@@ -1,3 +1,4 @@
+import { CatalogValidationError } from "../server/security/catalog-validator.js";
 import { parseCatalog, serializeCatalog } from "../server/security/catalog-parser.js";
 import { OWNER, REPO, BRANCH, BASE, TOKEN, SECRET, SESSION_SECRET, TOTP_SECRET, REDIS_URL, REDIS_TOKEN, TOKEN_TTL_SECONDS, ghHeaders, json, decodeBase32, readSession, getClientId, secretsMatch, matchingStep, decideLogin, securityEvent, authRateLimited, createSession, sessionRemainingMs, redirectLogin, revokeSession, setSessionCookie, ADMIN_ORIGIN, validFile, jsonWithToken } from "../server/auth/core.js";
 import { DASHBOARD_HTML } from "../server/dashboard/layout.js";
@@ -254,8 +255,8 @@ export default async function handler(req, res) {
         try {
             if (Object.hasOwn(body, "content")) throw new Error("Raw content prohibited");
             content = serializeCatalog(file, body.catalog);
-        } catch {
-            return json(res,400,{ok:false,error:"Invalid catalog data"});
+        } catch (error) {
+            return json(res,400,{ok:false,error:error instanceof CatalogValidationError ? error.message : "Invalid catalog data"});
         }
 
         /* Retrieve current file SHA */
