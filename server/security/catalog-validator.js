@@ -69,16 +69,16 @@ export function validateCatalogSchema(file,v) {
     }
     const projects=file==='js/projects-data.js';
     requireValid(projects||file==='js/writeups-data.js','catalog','unknown catalog');
-    shape(v,['basePath','siteRoot','githubOwners','categories','items',projects?'starAll':'viewsProvider'],[],'catalog');
+    shape(v,['basePath','siteRoot','githubOwners','categories','items',...(projects?['starAll']:[])],[],'catalog');
     enumeration(v.basePath,[projects?'../assets/projects/':'../assets/writeups/'],'basePath');
     enumeration(v.siteRoot,['../'],'siteRoot');
     list(v.githubOwners,50,'githubOwners',(x,p)=>{text(x,100,p);requireValid(/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(x),p,'invalid owner');});
-    if(projects) bool(v.starAll,'starAll'); else requireValid(v.viewsProvider===null,'viewsProvider','only null supported');
+    if(projects) bool(v.starAll,'starAll');
     list(v.categories,100,'categories',(x,p)=>{shape(x,['id','label'],[],p);id(x.id,p+'.id');text(x.label,200,p+'.label');});
     unique(v.categories.map(x=>x.id),'categories');
     const categories=new Set(v.categories.map(x=>x.id));
     list(v.items,1000,'items',(x,p)=>{
-        shape(x,projects?['id','category','title','summary','skills','image','github','readme']:['id','category','title','summary','tags','platform'],projects?['featured']:['date','thumbnail','readme','path','url','views'],p);
+        shape(x,projects?['id','category','title','summary','skills','image','github','readme']:['id','category','title','summary','tags','platform'],projects?['featured']:['date','thumbnail','readme','path','url'],p);
         id(x.id,p+'.id'); requireValid(categories.has(x.category),p+'.category','unknown category');
         text(x.title,200,p+'.title'); text(x.summary,10000,p+'.summary',true);
         if(projects){
@@ -91,7 +91,6 @@ export function validateCatalogSchema(file,v) {
             const sources=['readme','path','url'].filter(k=>Object.hasOwn(x,k));
             requireValid(sources.length===1,p,'exactly one content source required');
             const k=sources[0]; location(x[k],p+'.'+k,{relative:k==='path',external:k!=='path'});
-            if(Object.hasOwn(x,'views'))requireValid(Number.isSafeInteger(x.views)&&x.views>=0,p+'.views','expected nonnegative safe integer');
         }
     });
     unique(v.items.map(x=>x.id),'items'); return v;
