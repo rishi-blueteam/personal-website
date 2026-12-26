@@ -8,9 +8,7 @@
   },
   "dependencies": {
     "dompurify": "^3.2.6",
+    "jsdom": "^31.3.0",
     "marked": "^15.0.12"
-  },
-  "devDependencies": {
-    "jsdom": "^31.3.0"
   }
 }
