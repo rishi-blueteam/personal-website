@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const source=readFileSync(new URL('../js/skills.js',import.meta.url),'utf8');
+const start=source.indexOf('    function safeLink(value)');
+const end=source.indexOf('    const artwork',start);
+assert.ok(start>=0&&end>start);
+const location=new URL('https://fixture.invalid/html/skills.html');
+const safeLink=vm.runInNewContext(source.slice(start,end)+'\nsafeLink',{URL,location});
+for(const value of ['blogs.html','portfolio.html','https://github.com/example','folder/My Image.html']) test('preserve '+value,()=>assert.equal(safeLink(value),value));
+for(const value of ['javascript:void(0)','data:text/html,example','//example.org','http://example.org','../other.html','%2e%2e/other.html','%252f%252fexample.org','https://user@example.org','java\nscript:void(0)','\\example.org','https:///example.org']) test('reject '+JSON.stringify(value),()=>assert.equal(safeLink(value),'blogs.html'));

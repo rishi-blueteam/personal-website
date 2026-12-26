@@ -1,0 +1,17 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {parseCatalog,serializeCatalog} from '../server/security/catalog-parser.js';
+const file=n=>`js/${n}-data.js`;
+const load=n=>parseCatalog(file(n),readFileSync(new URL('../'+file(n),import.meta.url),'utf8'));
+function reject(n,mutate){const v=load(n);mutate(v);assert.throws(()=>serializeCatalog(file(n),v)); const global=n.toUpperCase()+'_CONFIG';assert.throws(()=>parseCatalog(file(n),`window.${global} = ${JSON.stringify(v)};`));}
+for(const n of ['skills','projects','writeups']){
+ test(`${n}: current catalog round trip`,()=>{const v=load(n);assert.deepEqual(parseCatalog(file(n),serializeCatalog(file(n),v)),v)});
+ test(`${n}: unknown root/item fields and missing fields`,()=>{for(const m of [v=>v.extra=true,v=>(v.skills||v.items)[0].extra=true,v=>delete (v.skills||v.items)[0].title,v=>(v.skills||v.items)[0].title=1])reject(n,m)});
+}
+test('skills: enum, list and text bounds',()=>{for(const m of [v=>v.skills[0].icon='other',v=>v.skills[0].mark='shield',v=>v.skills[0].skills=[1],v=>v.skills[0].title=' ',v=>v.skills[0].desc='x'.repeat(4001),v=>v.skills[0].skills=Array(101).fill('x'),v=>v.skills=Array(101).fill(v.skills[0])])reject('skills',m)});
+for(const n of ['projects','writeups'])test(`${n}: identifiers, category references and metadata`,()=>{for(const m of [v=>v.items.push({...v.items[0]}),v=>v.categories.push({...v.categories[0]}),v=>v.items[0].category='unknown',v=>v.items[0].id='Bad ID',v=>v.basePath='../private/',v=>v.siteRoot='https://example.test/',v=>v.githubOwners=[42],v=>v.categories[0].extra=true])reject(n,m)});
+test('projects: optional featured, NA image, empty links and strict types',()=>{const v=load('projects');const x=v.items[0];delete x.featured;x.image='NA';x.github='';x.readme='';assert.doesNotThrow(()=>serializeCatalog(file('projects'),v));for(const m of [v=>v.items[0].featured='true',v=>v.starAll=1,v=>v.items[0].skills=null])reject('projects',m)});
+test('writeups: source exclusivity, dates, views and optional fields',()=>{const v=load('writeups');const x=v.items[0];delete x.date;delete x.thumbnail;delete x.views;delete x.readme;x.path='folder/My Report.md';x.platform='';assert.doesNotThrow(()=>serializeCatalog(file('writeups'),v));for(const m of [v=>v.items[0].url='https://example.test/',v=>delete v.items[0].readme,v=>v.items[0].date='2026-02-30',v=>v.items[0].date='2026-13',v=>v.items[0].views=-1,v=>v.items[0].views=1.5,v=>v.viewsProvider={}])reject('writeups',m)});
+test('URL fields reject unsafe schemes, credentials, traversal, encoded traversal and ambiguous paths',()=>{const bad=['javascript:marker','data:text/plain,marker','vbscript:marker','http://example.test/','//example.test/a','/absolute','../private','a/../private','a/%2e%2e/private','a/%252e%252e/private','%2f%2fexample.test/a','a\\b','https://user:pass@example.test/','https://example.test/a/%2e%2e/b','https://example.test/a%5cb','https://example.test/a%00b','https:///example.test/a'];for(const value of bad){reject('skills',v=>v.skills[0].link=value);reject('projects',v=>v.items[0].image=value);reject('writeups',v=>v.items[0].thumbnail=value)}});
+test('safe URLs and local paths preserve exact data',()=>{const v=load('projects');v.items[0].image='folder/My Image.png';v.items[0].github='https://example.test/a%20b?q=a%3Ab';v.items[0].readme="https://example.test/Who's_Home.md";assert.deepEqual(parseCatalog(file('projects'),serializeCatalog(file('projects'),v)),v)});

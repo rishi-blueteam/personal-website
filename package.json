@@ -1,0 +1,12 @@
+{
+  "name": "r-secops-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build pipeline for the R-SecOps portfolio and SEO writeup pages",
+  "scripts": { "build": "node scripts/build-public.cjs" },
+  "dependencies": {
+    "dompurify": "^3.2.6",
+    "jsdom": "^26.1.0",
+    "marked": "^15.0.12"
+  }
+}

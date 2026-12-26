@@ -39,14 +39,42 @@
         return t.content.firstChild;
     }
 
+    // Independent browser-side URL check; do not rely solely on the Admin API.
+    function safeLink(value) {
+        const fallback = 'blogs.html';
+        if (typeof value !== 'string' || !value || value.length > 2048 ||
+            value !== value.trim() || /[\\\x00-\x1f\x7f]/.test(value)) return fallback;
+        const external = /^https:\/\//i.test(value);
+        if (!external && /^[/:?#]|[:?#]/.test(value)) return fallback;
+        // Check raw and decoded paths before URL normalization removes dot segments.
+        let path = external ? value.replace(/^https:\/\/[^/?#]+/i, '').split(/[?#]/, 1)[0] : value;
+        for (let i = 0; i < 5; i++) {
+            if (/[\\\x00-\x1f\x7f]/.test(path) || path.split('/').some(p => p === '.' || p === '..') ||
+                (!external && /^[/:?#]|[:?#]/.test(path))) return fallback;
+            let decoded;
+            try { decoded = decodeURIComponent(path); } catch { return fallback; }
+            if (decoded === path) {
+                try {
+                    const url = new URL(value, location.href);
+                    if (url.username || url.password) return fallback;
+                    if (external) return url.protocol === 'https:' && /^https:\/\/[^/?#]+/i.test(value) ? value : fallback;
+                    return url.origin === location.origin && url.protocol === location.protocol ? value : fallback;
+                } catch { return fallback; }
+            }
+            path = decoded;
+        }
+        return fallback;
+    }
+    const artwork = name => Object.hasOwn(ICONS, name) ? ICONS[name] : '';
+
     const cards = SKILLS.map(s => {
         const card = el('article', { class: 'sk-card' },
-            svg('sk-mark', ICONS[s.mark] || ''),
+            svg('sk-mark', artwork(s.mark)),
             el('div', { class: 'sk-top' },
-                el('span', { class: 'sk-tile' }, svg('', ICONS[s.icon] || '')),
+                el('span', { class: 'sk-tile' }, svg('', artwork(s.icon))),
                 el('div', null, el('h2', { class: 'sk-title' }, s.title), el('p', { class: 'sk-sub' }, s.desc))),
             el('ul', { class: 'sk-chips', 'aria-label': s.title + ' skills' }, s.skills.map(k => el('li', null, k))),
-            el('a', { class: 'sk-link', href: s.link || 'blogs.html' },
+            el('a', { class: 'sk-link', href: safeLink(s.link) },
                 svg('', EXTERNAL), s.linkLabel || 'View Evidence', el('span', { class: 'arrow', 'aria-hidden': 'true' }, '\u2192')));
         grid.append(card); return card;
     });

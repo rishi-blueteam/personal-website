@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Phase 4.3.2 local browser tests</title><body><h1>Skills rendering security tests</h1><pre id="results"></pre><div class="skills-grid"></div><div id="sk-grid"></div>
+<script>
+const sample = {title:'Network & Security',desc:'Example',skills:['TCP/IP','<b>literal tag</b>'],icon:'code',mark:'network',link:'blogs.html',linkLabel:'View Evidence'};
+const inputs = ['blogs.html','portfolio.html','https://github.com/example','javascript:void(0)','data:text/html,example','//example.org','http://example.org','../other.html','%2e%2e/other.html','%252f%252fexample.org','https://user@example.org','java\nscript:void(0)','\\example.org','https:///example.org'];
+window.SKILLS_CONFIG={skills:inputs.map((link,i)=>({...sample,link,title:i===0?'<b>literal title</b>':sample.title,mark:i===1?'constructor':sample.mark}))};
+</script><script src="../js/home-skills.js"></script><script src="../js/skills.js"></script><script>
+const results=[]; function check(name,ok){results.push({name,ok:!!ok});}
+const home=[...document.querySelectorAll('.skill-card')], cards=[...document.querySelectorAll('.sk-card')];
+check('Home card count',home.length===inputs.length);
+check('Dedicated card count',cards.length===inputs.length);
+check('Home title is literal',home[0].querySelector('h3').textContent==='<b>literal title</b>'&&!home[0].querySelector('h3 b'));
+check('Home tag is literal',home[0].querySelector('.skill-tags span:nth-child(2)').textContent==='<b>literal tag</b>'&&!home[0].querySelector('.skill-tags b'));
+check('Dedicated title is literal',cards[0].querySelector('h2').textContent==='<b>literal title</b>'&&!cards[0].querySelector('h2 b'));
+check('Dedicated tag is literal',cards[0].querySelector('li:nth-child(2)').textContent==='<b>literal tag</b>'&&!cards[0].querySelector('li b'));
+check('Home icon fallback',!!home[1].querySelector('svg polyline'));
+check('Dedicated unknown icon remains empty',cards[1].querySelector('.sk-mark').children.length===0);
+check('Grid column setting',document.querySelector('.skills-grid').style.getPropertyValue('--cols')==='4');
+inputs.forEach((link,i)=>check('Link '+JSON.stringify(link),cards[i].querySelector('a').getAttribute('href')===(i<3?link:'blogs.html')));
+window.testResults=results;document.getElementById('results').textContent=results.map(r=>(r.ok?'PASS ':'FAIL ')+r.name).join('\n')+'\n'+results.filter(r=>r.ok).length+'/'+results.length+' passed';
+</script></body></html>

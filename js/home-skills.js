@@ -18,7 +18,7 @@
     const grid = document.querySelector('.skills-grid');
     if (!grid) return;
 
-    grid.innerHTML = '';
+    grid.replaceChildren();
     // Set dynamic columns: 3 for 6 or fewer, 4 for 7-8+
     const cols = SKILLS.length > 6 ? 4 : 3;
     grid.style.setProperty('--cols', cols);
@@ -26,15 +26,24 @@
     SKILLS.forEach((sk, idx) => {
         const card = document.createElement('div');
         card.className = 'skill-card skill-' + (idx + 1);
-        card.innerHTML = `
-            <div class="skill-head">
-                <span class="skill-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[sk.mark] || ICONS.code}</svg></span>
-                <h3>${sk.title}</h3>
-            </div>
-            <div class="skill-tags">
-                ${sk.skills.map(s => '<span>' + s + '</span>').join('')}
-            </div>
-        `;
+        const head = document.createElement('div');
+        head.className = 'skill-head';
+        const icon = document.createElement('span');
+        icon.className = 'skill-icon';
+        // Only local, fixed SVG artwork enters the HTML parser.
+        const artwork = Object.hasOwn(ICONS, sk.mark) ? ICONS[sk.mark] : ICONS.code;
+        icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + artwork + '</svg>';
+        const title = document.createElement('h3');
+        title.textContent = sk.title;
+        head.append(icon, title);
+        const tags = document.createElement('div');
+        tags.className = 'skill-tags';
+        sk.skills.forEach(skill => {
+            const tag = document.createElement('span');
+            tag.textContent = skill;
+            tags.appendChild(tag);
+        });
+        card.append(head, tags);
         grid.appendChild(card);
     });
 })();

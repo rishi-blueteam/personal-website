@@ -249,7 +249,9 @@
         }
 
         function setInert(on) { document.querySelectorAll('header.site-header, main').forEach(n => { n.inert = on; }); }
-        function openReport(it, from, fromHash) {
+        const routeFor = it => '/writeups/' + encodeURIComponent(it.id) + '/';
+        let routeEntryActive = false;
+        function openReport(it, from, fromRoute) {
             const wasOpen = !ov.hidden;
             current = it;
             const vis = visibleReports();
@@ -259,18 +261,38 @@
             if (!wasOpen) {
                 ov.hidden = false; document.documentElement.classList.add('wv-lock'); setInert(true);
                 dlg.focus({ preventScroll: true });
+            } else if (fromRoute) {
+                document.documentElement.classList.add('wv-lock'); setInert(true);
             }
-            if (!fromHash) { try { history.replaceState(null, '', '#' + it.id); } catch (e) {} }
+            if (!fromRoute) {
+                try {
+                    if (!wasOpen) {
+                        history.pushState({ writeupModal: true, writeupId: it.id }, '', routeFor(it));
+                        routeEntryActive = true;
+                    } else {
+                        history.replaceState({ writeupModal: true, writeupId: it.id }, '', routeFor(it));
+                    }
+                } catch (e) {}
+            }
             if (cfg.viewsProvider && typeof cfg.viewsProvider.hit === 'function') try { cfg.viewsProvider.hit(it.id); } catch (e) {}
             load(it);
         }
 
-        function closeReport(fromHash) {
+        function closeReport(fromRoute) {
             if (ov.hidden) return;
             closeLightbox(true);
             token++; if (ctrl) ctrl.abort();
             ov.hidden = true; document.documentElement.classList.remove('wv-lock'); setInert(false);
-            if (!fromHash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+            if (!fromRoute) {
+                try {
+                    if (routeEntryActive && history.state && history.state.writeupModal) {
+                        routeEntryActive = false;
+                        history.back();
+                    } else {
+                        history.replaceState({}, '', '/html/blogs.html');
+                    }
+                } catch (e) {}
+            }
             const back = opener && document.contains(opener) && !opener.closest('[hidden]') ? opener : null;
             (back || search).focus({ preventScroll: true });
             current = null; opener = null;
@@ -344,13 +366,25 @@
                 step(e.key === 'ArrowRight' ? 1 : -1);
         });
 
-        function fromHash() {
-            const it = byId.get(location.hash.slice(1));
-            if (it && it.path) { if (!current || current.id !== it.id) openReport(it, null, true); }
-            else if (!location.hash && !ov.hidden) closeReport(true);
+        function fromRoute() {
+            const match = /^\/writeups\/([a-z0-9][a-z0-9-]*)\/?$/.exec(location.pathname);
+            const routeId = match ? decodeURIComponent(match[1]) : '';
+            const legacyId = !routeId && location.pathname.endsWith('/html/blogs.html') ? location.hash.slice(1) : '';
+            const it = byId.get(routeId || legacyId);
+            if (it && it.path) {
+                routeEntryActive = false;
+                if (legacyId) {
+                    try { history.replaceState({}, '', routeFor(it)); } catch (e) {}
+                }
+                if (!current || current.id !== it.id) openReport(it, null, true);
+            } else if (!ov.hidden) {
+                routeEntryActive = false;
+                closeReport(true);
+            }
         }
-        window.addEventListener('hashchange', fromHash);
-        fromHash();
+        window.addEventListener('popstate', fromRoute);
+        window.addEventListener('hashchange', fromRoute);
+        fromRoute();
     }
 
     if (document.readyState === 'loading') {
