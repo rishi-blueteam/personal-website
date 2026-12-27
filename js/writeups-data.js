@@ -21,10 +21,6 @@ window.WRITEUPS_CONFIG = {
         {
             "id": "articles",
             "label": "Articles"
-        },
-        {
-            "id": "real-world-incidents",
-            "label": "Real-World Incidents"
         }
     ],
     "items": [
