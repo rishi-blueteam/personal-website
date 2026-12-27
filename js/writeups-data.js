@@ -170,6 +170,20 @@ window.WRITEUPS_CONFIG = {
             ],
             "thumbnail": "challenges/Advent_of_Cyber_2026/Day-3/image.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-3/Day_3%20-%20Gone%20Phishing.md"
+        },
+        {
+            "id": "aoc-day4",
+            "category": "ctf",
+            "title": "/Home Alone",
+            "platform": "TryHackMe",
+            "date": "2026-12-04",
+            "summary": "With Wareville deserted, McSkidy has spent the last few hours doing the least glamorous job in cybersecurity: an inventory. If she's going to defend this town alone, she needs to know exactly what's plugged in, what's running, and what can be weaponized. One machine at a time, she's been walking the Wareville Data Centre, cataloguing everything into her SOC inventory.\n\nMost of it was exactly what she'd expect. But then she spots something tucked in the back corner: an old test machine, dusty, quiet, clearly not touched in a long time. She still has the login for it, from... whenever this was. She can't quite remember.",
+            "tags": [
+                "Linux CLI",
+                "System Investigation"
+            ],
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-4/image.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-4/Day_4%20-%20homealone_linux.md"
         }
     ]
 };
