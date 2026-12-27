@@ -168,7 +168,7 @@ window.WRITEUPS_CONFIG = {
                 "Phishing Analysis",
                 "VirusTotal"
             ],
-            "thumbnail": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-3/image.png",
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-3/image.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-3/Day_3%20-%20Gone%20Phishing.md"
         }
     ]
