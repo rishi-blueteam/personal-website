@@ -156,6 +156,20 @@ window.WRITEUPS_CONFIG = {
             "tags": [],
             "thumbnail": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-2/preview.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-2/Day_2-Key-Under-The-Mat.md"
+        },
+        {
+            "id": "aoc-day3",
+            "category": "challenges",
+            "title": "AOC-Day 3 2026 : Gone Phishing",
+            "platform": "TryHackMe",
+            "date": "2026-12-03",
+            "summary": "McSkidy wakes up on December 1st, pours her coffee, and looks out of the window. Something is wrong. The street outside her house is empty. Not quiet-morning empty, but nobody-anywhere empty. No cars, no neighbors scraping frost off windshields, no lights in the houses across the road. The whole of Wareville looks like everyone packed up and left in the night.",
+            "tags": [
+                "Phishing Analysis",
+                "VirusTotal"
+            ],
+            "thumbnail": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-3/image.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-3/Day_3%20-%20Gone%20Phishing.md"
         }
     ]
 };
