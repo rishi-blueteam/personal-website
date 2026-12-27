@@ -1,6 +1,7 @@
 import { CatalogValidationError } from "../server/security/catalog-validator.js";
 import { parseCatalog, serializeCatalog } from "../server/security/catalog-parser.js";
-import { OWNER, REPO, BRANCH, BASE, TOKEN, SECRET, SESSION_SECRET, TOTP_SECRET, REDIS_URL, REDIS_TOKEN, TOKEN_TTL_SECONDS, ghHeaders, json, decodeBase32, readSession, getClientId, secretsMatch, matchingStep, decideLogin, securityEvent, authRateLimited, createSession, sessionRemainingMs, redirectLogin, revokeSession, setSessionCookie, ADMIN_ORIGIN, validFile, jsonWithToken } from "../server/auth/core.js";
+import { OWNER, REPO, BRANCH, BASE, TOKEN, SECRET, SESSION_SECRET, TOTP_SECRET, REDIS_URL, REDIS_TOKEN, TOKEN_TTL_SECONDS, ghHeaders, json, decodeBase32, readSession, getClientId, matchingStep, decideLogin, securityEvent, authRateLimited, createSession, sessionRemainingMs, redirectLogin, revokeSession, setSessionCookie, ADMIN_ORIGIN, validFile, jsonWithToken } from "../server/auth/core.js";
+import { verifyAdminPassword, handleRecovery } from "../server/auth/recovery.js";
 import { DASHBOARD_HTML } from "../server/dashboard/layout.js";
 import { repositoryActivity } from "../server/services/activity.js";
 export default async function handler(req, res) {
@@ -106,11 +107,15 @@ export default async function handler(req, res) {
 
     const token = readSession(req);
     const dashboard = req.method === "GET" && q.view === "dashboard";
+    /* Password recovery: runs before the session check because the user is signed out. */
+    if (req.method === "POST" && (body.action === "recover_start" || body.action === "recover_finish")) {
+        return handleRecovery(req, res, body, key);
+    }
     /* MFA login: no bearer token returned to browser JavaScript. */
     if (req.method === "POST" && Object.hasOwn(body, "secret")) {
         const clientId = getClientId(req);
         try {
-            const passwordOK = secretsMatch(body.secret, SECRET);
+            const passwordOK = await verifyAdminPassword(body.secret);
             const step = passwordOK ? matchingStep(body.otp, key) : null;
             const decision = await decideLogin(clientId, passwordOK, step, key);
             const {outcome,retryAfter,attempts} = decision;
