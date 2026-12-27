@@ -259,7 +259,7 @@ window.WRITEUPS_CONFIG = {
                 "Kerberoasting"
             ],
             "thumbnail": "articles/Real%20World%20Incidents%20Attacks/Kerberoasting/kerberorasting.png",
-            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/articles/Real%20World%20Incidents%20Attacks/Kerberoasting/Kerberoroasting.md"
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/articles/Real_World_Incidents_Attacks/Kerberoasting/Kerberoroasting.md"
         }
     ]
 };
