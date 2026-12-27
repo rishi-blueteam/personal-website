@@ -21,10 +21,6 @@ window.WRITEUPS_CONFIG = {
         {
             "id": "articles",
             "label": "Articles"
-        },
-        {
-            "id": "real-world-incidents",
-            "label": "Real-World Incidents"
         }
     ],
     "items": [
@@ -260,6 +256,21 @@ window.WRITEUPS_CONFIG = {
             ],
             "thumbnail": "articles/Real_World_Incidents_Attacks/Kerberoasting/kerberorasting.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/articles/Real_World_Incidents_Attacks/Kerberoasting/Kerberoroasting.md"
+        },
+        {
+            "id": "sim-dos",
+            "category": "soc-simulator",
+            "title": "DOS Simulation Case Study",
+            "platform": "Simulation",
+            "date": "2026-10-10",
+            "summary": "An attacker looking for open ports from which they can exploit these weak entry points. To bring down an organization working server.\n\nIt is a company holiday, so the corporate network is mostly quiet [2026-11-08T14:39:41.059+00:00]. Only two employees are working remotely from home over the company VPN: the **Finance Head**, who is reviewing an internal spreadsheet, and the IT Head, who is checking the **internal monitoring systems**.\n\nSuddenly, an external attacker launches a cyberattack from the internet. They want to crash the company’s internal application server, but because it is hidden deep inside the private corporate network, they have to target the public-facing Perimeter Proxy Server sitting in the DMZ.",
+            "tags": [
+                "DOS-Attack",
+                "MITRE-ATT&CK",
+                "CWE"
+            ],
+            "thumbnail": "challenges/Incident%20Handling/SOC%20Local%20Simulator/Attack%20Simulation/DOS%20Attack/image-9.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Incident%20Handling/SOC%20Local%20Simulator/Attack%20Simulation/DOS%20Attack/DOS_Attack_Simulation.md"
         }
     ]
 };
