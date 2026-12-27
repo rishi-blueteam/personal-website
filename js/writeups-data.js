@@ -213,6 +213,22 @@ window.WRITEUPS_CONFIG = {
             ],
             "thumbnail": "challenges/Advent_of_Cyber_2026/Day-6/image-8.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-6/h-llm%20alone.md"
+        },
+        {
+            "id": "aoc-day7",
+            "category": "ctf",
+            "title": "AOC-Day 7 2026 : Home (Page) Alone",
+            "platform": "TryHackMe",
+            "date": "2026-12-07",
+            "summary": "Home alone in an empty Wareville, McSkidy isn't ready to panic. Last week on Day 6, she used an LLM to investigate the email that sent Wareville away on holiday. Today, it's time to focus on the suspicious URL buried inside it. By taking it apart and learning how the website really works, we will uncover who was behind the phishing email and learn many things along the way.",
+            "tags": [
+                "HTML",
+                "CSS",
+                "JS",
+                "Website Working"
+            ],
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-7/image-2.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-7/Home-Alone.md"
         }
     ]
 };
