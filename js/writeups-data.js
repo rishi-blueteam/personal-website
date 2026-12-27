@@ -233,8 +233,8 @@ window.WRITEUPS_CONFIG = {
         {
             "id": "aoc-day8",
             "category": "ctf",
-            "title": "AOC-Day 8 2026 :",
-            "platform": "",
+            "title": "AOC-Day 8 2026 : Behind Every Door",
+            "platform": "TryHackMe",
             "date": "2026-12-08",
             "summary": "McSkidy has been watching the GET Bandits' pattern for a few days now. Every target so far has had one thing in common: a website. Echo and Techo don't kick down doors; they click around websites until they find the one door nobody remembered to lock.\n\nTheir next target looks like it's The Wareville Gazette, the town's local newspaper site. Before the bandits get there first, McSkidy wants to check the Gazette's website herself and see what's hiding behind the homepage.\n\nShe's brought you into her SOC hall to help. Today, you're learning the trick the bandits use to find pages that were never supposed to be found.",
             "tags": [
