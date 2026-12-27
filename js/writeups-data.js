@@ -258,7 +258,7 @@ window.WRITEUPS_CONFIG = {
             "tags": [
                 "Kerberoasting"
             ],
-            "thumbnail": "articles/Real%20World%20Incidents%20Attacks/Kerberoasting/kerberorasting.png",
+            "thumbnail": "articles/Real_World_Incidents_Attacks/Kerberoasting/kerberorasting.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/articles/Real_World_Incidents_Attacks/Kerberoasting/Kerberoroasting.md"
         }
     ]
