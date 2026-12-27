@@ -198,6 +198,21 @@ window.WRITEUPS_CONFIG = {
             ],
             "thumbnail": "challenges/Advent_of_Cyber_2026/Day-5/image-4.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-5/Open%20House.md"
+        },
+        {
+            "id": "aoc-day6",
+            "category": "ctf",
+            "title": "AOC-Day 6 2026 : hLLM Alone",
+            "platform": "TryHackMe",
+            "date": "2026-12-06",
+            "summary": "McSkidy is convinced a human did not write the phishing email that emptied Wareville. The personalisation was too precise; the volume too fast for any person. She wants to understand the machine behind it, and she needs your help to look under the hood.",
+            "tags": [
+                "LLM",
+                "AI",
+                "Prompt Injection"
+            ],
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-6/image-8.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-6/h-llm%20alone.md"
         }
     ]
 };
