@@ -247,6 +247,19 @@ window.WRITEUPS_CONFIG = {
             ],
             "thumbnail": "challenges/Advent_of_Cyber_2026/Day-8/image-5.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-8/Behind-Every-Door.md"
+        },
+        {
+            "id": "ir-article-kerberose",
+            "category": "articles",
+            "title": "Kerberoasting Attack Understanding",
+            "platform": "Simulation",
+            "date": "2026-11-12",
+            "summary": "Imagine an organization with: 500 employees, Windows laptops and desktops, File servers, Application servers, Domain controllers, Shared network resources. The organization needs a centralized way to manage users, computers, permissions and authentication. That's where Active Directory Domain Services (AD DS) comes in. Active Directory is Microsoft's directory service that centrally manages identities and resources within a Windows domain.....",
+            "tags": [
+                "Kerberoasting"
+            ],
+            "thumbnail": "assets/writeups/articles/Real%20World%20Incidents%20Attacks/Kerberoasting/kerberorasting.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/articles/Real%20World%20Incidents%20Attacks/Kerberoasting/Kerberoroasting.md"
         }
     ]
 };
