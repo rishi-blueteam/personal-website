@@ -184,6 +184,20 @@ window.WRITEUPS_CONFIG = {
             ],
             "thumbnail": "challenges/Advent_of_Cyber_2026/Day-4/image.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-4/Day_4%20-%20homealone_linux.md"
+        },
+        {
+            "id": "aoc-day5",
+            "category": "ctf",
+            "title": "AOC-Day 5 2026 : Open House",
+            "platform": "TryHackMe",
+            "date": "2026-12-05",
+            "summary": "Something about that phishing email has been bothering McSkidy all morning. It wasn't a generic scam. Every single person in Wareville got one, and every single one was different. The baker's mentioned her bakery by name. The harbourmaster's knew which boat he owned. The whole town clicked because every email read like it had been written by someone who actually knew them.\n\nNobody broke into anything to learn all that, and McSkidy is fairly sure the bandits never had to. She thinks the town simply handed it over, one page and one post at a time, and nobody noticed. There is one way to find out, so she opens a browser and starts looking at Wareville the way an attacker would.",
+            "tags": [
+                "OSINT",
+                "Investigation"
+            ],
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-5/image-4.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-5/Open%20House.md"
         }
     ]
 };
