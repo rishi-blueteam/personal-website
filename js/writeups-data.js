@@ -269,7 +269,7 @@ window.WRITEUPS_CONFIG = {
                 "MITRE-ATT&CK",
                 "CWE"
             ],
-            "thumbnail": "assets/writeups/challenges/Incident%20Handling/SOC%20Local%20Simulator/Attack%20Simulation/DOS%20Attack/image-9.png",
+            "thumbnail": "challenges/Incident%20Handling/SOC%20Local%20Simulator/Attack%20Simulation/DOS%20Attack/image-9.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Incident%20Handling/SOC%20Local%20Simulator/Attack%20Simulation/DOS%20Attack/DOS_Attack_Simulation.md"
         }
     ]
