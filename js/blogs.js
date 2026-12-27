@@ -34,19 +34,28 @@
 
         /* ---------- 1. CATALOGUE (Updated to support path, url, or github readme) ---------- */
         const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
-        const MD_RE = /^[a-z0-9][a-z0-9._-\s]*(?:\/[a-z0-9][a-z0-9._-\s]*)*\.md$/i;
-        const IMG_RE = /^[a-z0-9][a-z0-9._-\s]*(?:\/[a-z0-9][a-z0-9._-\s]*)*\.(?:png|jpe?g|webp|gif|svg|avif)$/i;
+        /* Only the file type is restricted; folder and file names may contain spaces, %20, &, brackets etc. */
+        const MD_RE = /\.md$/i;
+        const IMG_RE = /\.(?:png|jpe?g|webp|gif|svg|avif)$/i;
         
         const BASE = new URL(cfg.basePath, location.href);
         const SITE_ROOT = new URL(cfg.siteRoot || '../', location.href);
         const cats = new Map(cfg.categories.map(c => [c.id, c.label]));
 
         function inBase(rel, re) {
-            if (typeof rel !== 'string' || !re.test(rel) || rel.includes('..')) return null;
-            const u = new URL(rel, BASE);
+            if (typeof rel !== 'string') return null;
+            let path;
+            try { path = decodeURIComponent(rel.trim()); }          // "My%20Folder" -> "My Folder"
+            catch (e) { path = rel.trim(); }                        // a plain "%" such as "100%.png"
+            path = path.replace(/^(?:\.{0,2}\/)*assets\/writeups\//i, '');   // the base folder is added below
+            // Block website addresses, backslashes, control characters, absolute paths and "..".
+            if (!re.test(path) || /[:\\\x00-\x1f\x7f]/.test(path)) return null;
+            const parts = path.split('/');
+            if (parts.some(p => p === '' || p === '.' || p === '..')) return null;
+            const u = new URL(parts.map(encodeURIComponent).join('/'), BASE);
             return u.origin === BASE.origin && u.pathname.startsWith(BASE.pathname) ? u : null;
         }
-        
+
         const seen = new Set();
         const items = (cfg.items || []).filter(it => {
             const bad = msg => { console.warn('[writeups] skipped "' + (it && it.id) + '": ' + msg); return false; };
