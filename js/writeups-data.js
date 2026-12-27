@@ -133,7 +133,7 @@ window.WRITEUPS_CONFIG = {
         },
         {
             "id": "day-1-aoc",
-            "category": "challenges",
+            "category": "ctf",
             "title": "AOC-Day 1 2026 : Who's Home",
             "platform": "TryHackMe",
             "date": "2026-12-11",
