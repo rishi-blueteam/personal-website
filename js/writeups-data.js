@@ -21,6 +21,10 @@ window.WRITEUPS_CONFIG = {
         {
             "id": "articles",
             "label": "Articles"
+        },
+        {
+            "id": "tryhackme-aoc",
+            "label": "TryHackMe - AOC"
         }
     ],
     "items": [
