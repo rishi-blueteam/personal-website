@@ -331,6 +331,21 @@ window.WRITEUPS_CONFIG = {
             ],
             "thumbnail": "challenges/Advent_of_Cyber_2026/Day-9/image-3.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-9/Next-Door-Neighbour.md"
+        },
+        {
+            "id": "aoc-day10",
+            "category": "challenges",
+            "title": "Let Myself In",
+            "platform": "TryHackMe",
+            "date": "2026-12-10",
+            "summary": "It started with an email. A too-good-to-be-true holiday giveaway (a fully paid December off, courtesy of the boss) landed in every inbox in Wareville at once. The whole town packed their bags and left. Every last resident, except McSkidy.\n\nNow she's holding the fort alone from her SOC hall, the nerve centre where every one of the town's systems reports in. She's spent weeks tracking the crew behind the breaches and alerts across Wareville, and by now she knows them by name: the GET Bandits, the web application hackers. Their tricks, their timing, their taste in targets, she's logged all of it.....",
+            "tags": [
+                "SQL-Injection",
+                "Authentication-Bypass",
+                "AOC-2026"
+            ],
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-10/image-1.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-10/Let-Myself-In.md"
         }
     ]
 };
