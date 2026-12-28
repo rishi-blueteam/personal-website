@@ -236,7 +236,7 @@ window.WRITEUPS_CONFIG = {
         },
         {
             "id": "aoc-day8",
-            "category": "ctf",
+            "category": "tryhackme-aoc",
             "title": "AOC-Day 8 2026 : Behind Every Door",
             "platform": "TryHackMe",
             "date": "2026-12-08",
