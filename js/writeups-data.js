@@ -191,7 +191,7 @@ window.WRITEUPS_CONFIG = {
         },
         {
             "id": "aoc-day5",
-            "category": "ctf",
+            "category": "tryhackme-aoc",
             "title": "AOC-Day 5 2026 : Open House",
             "platform": "TryHackMe",
             "date": "2026-12-05",
