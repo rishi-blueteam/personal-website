@@ -163,7 +163,7 @@ window.WRITEUPS_CONFIG = {
         },
         {
             "id": "aoc-day3",
-            "category": "ctf",
+            "category": "tryhackme-aoc",
             "title": "AOC-Day 3 2026 : Gone Phishing",
             "platform": "TryHackMe",
             "date": "2026-12-03",
