@@ -361,6 +361,20 @@ window.WRITEUPS_CONFIG = {
             ],
             "thumbnail": "challenges/Advent_of_Cyber_2026/Day-11/image.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-11/Say-the-Magic-Words.md"
+        },
+        {
+            "id": "aoc-day12",
+            "category": "challenges",
+            "title": "Last Cookie Standing",
+            "platform": "TryHackMe",
+            "date": "2026-12-12",
+            "summary": "McSkidy’s Christmas season is not going as planned. Wareville should be full of lights, music, hot drinks, and last-minute gift shopping. Instead, the streets are quiet, the SOC Hall glows in the darkness, and suspicious web traffic moves across the town like footprints in fresh snow.\n\nAt first, the attacks seemed random: hidden pages, broken access controls, suspicious login attempts, and unusual web requests. As more alerts arrive, however, a pattern begins to emerge. The GET Bandits are systematically working through Wareville’s web applications, testing them endpoint by endpoint.....",
+            "tags": [
+                "Race-Condition",
+                "Web-Security"
+            ],
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-12/image.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-12/Last-Cookie-Standing.md"
         }
     ]
 };
