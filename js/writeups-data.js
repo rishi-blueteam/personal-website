@@ -353,8 +353,8 @@ window.WRITEUPS_CONFIG = {
         },
         {
             "id": "aoc-day11",
-            "category": "challenges",
-            "title": "Say the Magic Words",
+            "category": "tryhackme-aoc",
+            "title": "AOC-Day 11 2026: Say the Magic Words",
             "platform": "TryHackMe",
             "date": "2026-12-11",
             "summary": "It is a crisp December morning in Wareville, and McSkidy's makeshift SOC is buzzing with alerts. Between the hum of IoT sensors and the flickering glow of camera feeds, one notification stands out: a complaint from a Wareville resident. The town's beloved AI assistant, WarevilleBot, told a resident something it absolutely should not have. Details it was never supposed to share. Confidential details......",
