@@ -382,8 +382,8 @@ window.WRITEUPS_CONFIG = {
         },
         {
             "id": "aoc-day13",
-            "category": "challenges",
-            "title": "Neighbourhood Watch",
+            "category": "tryhackme-aoc",
+            "title": "AOC-Day 13 2026 : Neighbourhood Watch",
             "platform": "TryHackMe",
             "date": "2026-12-13",
             "summary": "The lights flicker once, twice, then Wareville disappears into darkness.\n\nMcSkidy's Security Operations Centre (SOC) stays online on its backup generator. On her screens the bank, hospital and school have all stopped reporting, while the Grid Training Centre shows a single alert.\n\nShe cannot walk to every computer in town, and she does not need to, because every device, application and security tool keeps records of what it does. The SOC brings those records together in one place, where a single analyst can watch the whole town from one desk, and that idea is our starting point tonight.....",
