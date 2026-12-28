@@ -152,7 +152,7 @@ window.WRITEUPS_CONFIG = {
         },
         {
             "id": "aoc-day2",
-            "category": "ctf",
+            "category": "tryhackme-aoc",
             "title": "AOC-Day 2 2026 : Key Under The Mat",
             "platform": "TryHackMe",
             "date": "2026-12-02",
