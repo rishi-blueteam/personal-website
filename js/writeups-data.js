@@ -346,6 +346,21 @@ window.WRITEUPS_CONFIG = {
             ],
             "thumbnail": "challenges/Advent_of_Cyber_2026/Day-10/image-1.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-10/Let-Myself-In.md"
+        },
+        {
+            "id": "aoc-day11",
+            "category": "challenges",
+            "title": "Say the Magic Words",
+            "platform": "TryHackMe",
+            "date": "2026-12-11",
+            "summary": "It is a crisp December morning in Wareville, and McSkidy's makeshift SOC is buzzing with alerts. Between the hum of IoT sensors and the flickering glow of camera feeds, one notification stands out: a complaint from a Wareville resident. The town's beloved AI assistant, WarevilleBot, told a resident something it absolutely should not have. Details it was never supposed to share. Confidential details......",
+            "tags": [
+                "AI-Prompts",
+                "AI-Security",
+                "Prompt-Injection"
+            ],
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-11/image.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-11/Say-the-Magic-Words.md"
         }
     ]
 };
