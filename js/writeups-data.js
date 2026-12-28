@@ -299,6 +299,7 @@ window.WRITEUPS_CONFIG = {
                 "MITRE-ATT&CK",
                 "Simulation"
             ],
+            "thumbnail": "articles/Real_World_Incidents_Attacks/OWASP%20TOP%2010/Broken%20Access%20Control/BAC.jpg",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Incident%20Handling/SOC%20Local%20Simulator/Attack%20Simulation/OWASP%20Top%2010/SIM_A01/Incident_INC-002_OWASP_A01_-_Server-Side_Request_Forgery_(SSRF).md"
         }
     ]
