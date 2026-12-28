@@ -271,6 +271,20 @@ window.WRITEUPS_CONFIG = {
             ],
             "thumbnail": "challenges/Incident%20Handling/SOC%20Local%20Simulator/Attack%20Simulation/DOS%20Attack/image-9.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Incident%20Handling/SOC%20Local%20Simulator/Attack%20Simulation/DOS%20Attack/DOS_Attack_Simulation.md"
+        },
+        {
+            "id": "sim-kerberoasting",
+            "category": "soc-simulator",
+            "title": "Kerberoasting Case Study Simulation",
+            "platform": "Simulation",
+            "date": "2026-11-12",
+            "summary": "Inside an Active Directory network, an attacker quietly steps up to the Domain Controller’s ticket booth, asking for VIP passes—known as Service Tickets (TGS)—for high-privilege service accounts. The system hands them over without suspicion, unaware that each ticket is locked with the service account's own password hash. Slipping back into the shadows of their own machine, the attacker takes those encrypted passes offline and unleashes brute-force cracking tools until the real passwords snap open—granting them the keys to the kingdom without tripping a single network alarm.",
+            "tags": [
+                "Kerberoasting",
+                "Active-Directory"
+            ],
+            "thumbnail": "articles/Real_World_Incidents_Attacks/Kerberoasting/kerberorasting.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Incident%20Handling/SOC%20Local%20Simulator/Attack%20Simulation/Kerberoasting/Incident_INC-001_Kerberoasting_-_Classic_Bulk_Roasting.md"
         }
     ]
 };
