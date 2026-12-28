@@ -205,7 +205,7 @@ window.WRITEUPS_CONFIG = {
         },
         {
             "id": "aoc-day6",
-            "category": "ctf",
+            "category": "tryhackme-aoc",
             "title": "AOC-Day 6 2026 : hLLM Alone",
             "platform": "TryHackMe",
             "date": "2026-12-06",
