@@ -285,6 +285,21 @@ window.WRITEUPS_CONFIG = {
             ],
             "thumbnail": "articles/Real_World_Incidents_Attacks/Kerberoasting/kerberorasting.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Incident%20Handling/SOC%20Local%20Simulator/Attack%20Simulation/Kerberoasting/Incident_INC-001_Kerberoasting_-_Classic_Bulk_Roasting.md"
+        },
+        {
+            "id": "sim-owasp-ao1-bac",
+            "category": "soc-simulator",
+            "title": "SOC Simulation : OWASP Top 10 - Broken Access Control",
+            "platform": "Simulation",
+            "date": "2026-11-15",
+            "summary": "A locked vault door stands in plain sight, yet the guard at the desk only checks if you showed up—not if you actually belong inside. In Broken Access Control, an attacker doesn't need to smash the glass or crack a cipher; they just swap an ID in a URL, nudge a role flag, or walk straight through an unguarded API route. Suddenly, the system's own bouncer holds the velvet rope open for someone else's files, admin panels, and crown jewels.",
+            "tags": [
+                "OWASP-TOP-10",
+                "Broken-Access-Control",
+                "MITRE-ATT&CK",
+                "Simulation"
+            ],
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Incident%20Handling/SOC%20Local%20Simulator/Attack%20Simulation/OWASP%20Top%2010/SIM_A01/Incident_INC-002_OWASP_A01_-_Server-Side_Request_Forgery_(SSRF).md"
         }
     ]
 };
