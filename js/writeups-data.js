@@ -21,6 +21,10 @@ window.WRITEUPS_CONFIG = {
         {
             "id": "articles",
             "label": "Articles"
+        },
+        {
+            "id": "tryhackme-aoc",
+            "label": "TryHackMe - AOC"
         }
     ],
     "items": [
@@ -133,7 +137,7 @@ window.WRITEUPS_CONFIG = {
         },
         {
             "id": "day-1-aoc",
-            "category": "ctf",
+            "category": "tryhackme-aoc",
             "title": "AOC-Day 1 2026 : Who's Home",
             "platform": "TryHackMe",
             "date": "2026-12-11",
@@ -148,7 +152,7 @@ window.WRITEUPS_CONFIG = {
         },
         {
             "id": "aoc-day2",
-            "category": "ctf",
+            "category": "tryhackme-aoc",
             "title": "AOC-Day 2 2026 : Key Under The Mat",
             "platform": "TryHackMe",
             "date": "2026-12-02",
@@ -159,7 +163,7 @@ window.WRITEUPS_CONFIG = {
         },
         {
             "id": "aoc-day3",
-            "category": "ctf",
+            "category": "tryhackme-aoc",
             "title": "AOC-Day 3 2026 : Gone Phishing",
             "platform": "TryHackMe",
             "date": "2026-12-03",
@@ -173,7 +177,7 @@ window.WRITEUPS_CONFIG = {
         },
         {
             "id": "aoc-day4",
-            "category": "ctf",
+            "category": "tryhackme-aoc",
             "title": "AOC-Day 4 2026 : \\Home Alone",
             "platform": "TryHackMe",
             "date": "2026-12-04",
@@ -187,7 +191,7 @@ window.WRITEUPS_CONFIG = {
         },
         {
             "id": "aoc-day5",
-            "category": "ctf",
+            "category": "tryhackme-aoc",
             "title": "AOC-Day 5 2026 : Open House",
             "platform": "TryHackMe",
             "date": "2026-12-05",
@@ -201,7 +205,7 @@ window.WRITEUPS_CONFIG = {
         },
         {
             "id": "aoc-day6",
-            "category": "ctf",
+            "category": "tryhackme-aoc",
             "title": "AOC-Day 6 2026 : hLLM Alone",
             "platform": "TryHackMe",
             "date": "2026-12-06",
@@ -216,7 +220,7 @@ window.WRITEUPS_CONFIG = {
         },
         {
             "id": "aoc-day7",
-            "category": "ctf",
+            "category": "tryhackme-aoc",
             "title": "AOC-Day 7 2026 : Home (Page) Alone",
             "platform": "TryHackMe",
             "date": "2026-12-07",
@@ -232,7 +236,7 @@ window.WRITEUPS_CONFIG = {
         },
         {
             "id": "aoc-day8",
-            "category": "ctf",
+            "category": "tryhackme-aoc",
             "title": "AOC-Day 8 2026 : Behind Every Door",
             "platform": "TryHackMe",
             "date": "2026-12-08",
@@ -299,7 +303,109 @@ window.WRITEUPS_CONFIG = {
                 "MITRE-ATT&CK",
                 "Simulation"
             ],
+            "thumbnail": "articles/Real_World_Incidents_Attacks/OWASP%20TOP%2010/Broken%20Access%20Control/BAC.jpg",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Incident%20Handling/SOC%20Local%20Simulator/Attack%20Simulation/OWASP%20Top%2010/SIM_A01/Incident_INC-002_OWASP_A01_-_Server-Side_Request_Forgery_(SSRF).md"
+        },
+        {
+            "id": "ir-article-owasp-bac",
+            "category": "articles",
+            "title": "Broken Access Control",
+            "platform": "Simulation",
+            "date": "2026-11-15",
+            "summary": "A locked vault door stands in plain sight, yet the guard at the desk only checks if you showed up—not if you actually belong inside. In Broken Access Control, an attacker doesn't need to smash the glass or crack a cipher; they just swap an ID in a URL, nudge a role flag, or walk straight through an unguarded API route. Suddenly, the system's own bouncer holds the velvet rope open for someone else's files, admin panels, and crown jewels.",
+            "tags": [
+                "Broken-Access-Control",
+                "OWASP-TOP-10",
+                "MITRE-ATT&CK"
+            ],
+            "thumbnail": "articles/Real_World_Incidents_Attacks/OWASP%20TOP%2010/Broken%20Access%20Control/BAC.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Incident%20Handling/SOC%20Local%20Simulator/Attack%20Simulation/OWASP%20Top%2010/SIM_A01/Broken%20Access%20Control.md"
+        },
+        {
+            "id": "aoc-day9",
+            "category": "tryhackme-aoc",
+            "title": "AOC-Day 9 2026 : Next Door Neighbor",
+            "platform": "TryHackMe",
+            "date": "2026-12-09",
+            "summary": "McSkidy knows who she's dealing with now. The web focus, the way they work through a site endpoint by endpoint, the sheer cheek of it. The GET Bandits.\n\nWhich means the next question is how much damage they have already done, and the Gazette's subscriber portal is where she is most worried. Thousands of Wareville residents have accounts on it, with their names, addresses and payment details sitting inside. She still has her own subscriber login, so rather than wait to find out what the bandits managed, she is going to log in as herself and try the first thing they would have tried.",
+            "tags": [
+                "IDOR",
+                "OWASP-TOP-10",
+                "Web-Application-Security"
+            ],
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-9/image-3.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-9/Next-Door-Neighbour.md"
+        },
+        {
+            "id": "aoc-day10",
+            "category": "tryhackme-aoc",
+            "title": "AOC-Day 10 2026 : Let Myself In",
+            "platform": "TryHackMe",
+            "date": "2026-12-10",
+            "summary": "It started with an email. A too-good-to-be-true holiday giveaway (a fully paid December off, courtesy of the boss) landed in every inbox in Wareville at once. The whole town packed their bags and left. Every last resident, except McSkidy.\n\nNow she's holding the fort alone from her SOC hall, the nerve centre where every one of the town's systems reports in. She's spent weeks tracking the crew behind the breaches and alerts across Wareville, and by now she knows them by name: the GET Bandits, the web application hackers. Their tricks, their timing, their taste in targets, she's logged all of it.....",
+            "tags": [
+                "SQL-Injection",
+                "Authentication-Bypass",
+                "AOC-2026"
+            ],
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-10/image-1.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-10/Let-Myself-In.md"
+        },
+        {
+            "id": "aoc-day11",
+            "category": "tryhackme-aoc",
+            "title": "AOC-Day 11 2026: Say the Magic Words",
+            "platform": "TryHackMe",
+            "date": "2026-12-11",
+            "summary": "It is a crisp December morning in Wareville, and McSkidy's makeshift SOC is buzzing with alerts. Between the hum of IoT sensors and the flickering glow of camera feeds, one notification stands out: a complaint from a Wareville resident. The town's beloved AI assistant, WarevilleBot, told a resident something it absolutely should not have. Details it was never supposed to share. Confidential details......",
+            "tags": [
+                "AI-Prompts",
+                "AI-Security",
+                "Prompt-Injection"
+            ],
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-11/image.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-11/Say-the-Magic-Words.md"
+        },
+        {
+            "id": "aoc-day12",
+            "category": "tryhackme-aoc",
+            "title": "AOC-Day 12 2026 : Last Cookie Standing",
+            "platform": "TryHackMe",
+            "date": "2026-12-12",
+            "summary": "McSkidy’s Christmas season is not going as planned. Wareville should be full of lights, music, hot drinks, and last-minute gift shopping. Instead, the streets are quiet, the SOC Hall glows in the darkness, and suspicious web traffic moves across the town like footprints in fresh snow.\n\nAt first, the attacks seemed random: hidden pages, broken access controls, suspicious login attempts, and unusual web requests. As more alerts arrive, however, a pattern begins to emerge. The GET Bandits are systematically working through Wareville’s web applications, testing them endpoint by endpoint.....",
+            "tags": [
+                "Race-Condition",
+                "Web-Security"
+            ],
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-12/image.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-12/Last-Cookie-Standing.md"
+        },
+        {
+            "id": "aoc-day13",
+            "category": "tryhackme-aoc",
+            "title": "AOC-Day 13 2026 : Neighbourhood Watch",
+            "platform": "TryHackMe",
+            "date": "2026-12-13",
+            "summary": "The lights flicker once, twice, then Wareville disappears into darkness.\n\nMcSkidy's Security Operations Centre (SOC) stays online on its backup generator. On her screens the bank, hospital and school have all stopped reporting, while the Grid Training Centre shows a single alert.\n\nShe cannot walk to every computer in town, and she does not need to, because every device, application and security tool keeps records of what it does. The SOC brings those records together in one place, where a single analyst can watch the whole town from one desk, and that idea is our starting point tonight.....",
+            "tags": [
+                "Security-Operations-Center"
+            ],
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-13/image-7.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-13/Neighbourhood-Watch.md"
+        },
+        {
+            "id": "soc-browser-csy-challenge",
+            "category": "challenges",
+            "title": "The Courier Who Said, Yes!",
+            "platform": "SOC Simulator Challenge",
+            "date": "2026-12-14",
+            "summary": "22:31 UTC on Monday 14 December 2026. Courier Calum Whitlow calls the service desk: his phone buzzed with sign-in prompts again and again, and he approved one.\n\nEarlier that evening a missed-delivery text sent him to a redelivery page with Northline in its address, and he typed his work password. This is smishing; the address is a lookalike.\n\nNot long after that, the push prompts (Notifications which appear on the app for authentication if the user is legitimate or not) started for number checking (Where a number appears on the sceen of the monitor and the user has to type the same number on the app), one after another....",
+            "tags": [
+                "MFA",
+                "Entra-ID",
+                "Authentication-Bypass"
+            ],
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Incident%20Handling/SOC%20Simulation%20Broswer/Case%201%20-%20The%20Courier%20Said%20Yes/The-Courrier-Who-Said-Yes.md"
         }
     ]
 };
