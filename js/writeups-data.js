@@ -407,6 +407,51 @@ window.WRITEUPS_CONFIG = {
             ],
             "thumbnail": "challenges/Incident%20Handling/SOC%20Simulation%20Broswer/Case%201%20-%20The%20Courier%20Said%20Yes/preview.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Incident%20Handling/SOC%20Simulation%20Broswer/Case%201%20-%20The%20Courier%20Said%20Yes/The-Courrier-Who-Said-Yes.md"
+        },
+        {
+            "id": "aoc-day14",
+            "category": "tryhackme-aoc",
+            "title": "AoC Day 14 2026 : The Pickpocket",
+            "platform": "TryHackMe",
+            "date": "2026-12-14",
+            "summary": "It's \"Blackout\" week in Wareville. The GET Bandits, Echo and Techo, have cut the town's power, and McSkidy is working by the glow of a backup generator, picking through the tools the Bandits left behind.\n\nOn one recovered machine, she finds something small and unremarkable: a tiny program that had been sitting quietly in the background, doing nothing you could see or hear. But it wasn't doing nothing. It had been lifting the saved passwords out of people's web browsers, one machine at a time, all across town. That is how the Bandits managed to stroll into every computer in Wareville as if they owned it....",
+            "tags": [
+                "Malware",
+                "MFA",
+                "Security-Awareness"
+            ],
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-14/image-1.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-14/The%20Pickpocket.md"
+        },
+        {
+            "id": "aoc-day15",
+            "category": "challenges",
+            "title": "AoC Day 15 : Who Turned Out The Lights",
+            "platform": "TryHackMe",
+            "date": "2026-12-15",
+            "summary": "The lights are out across Wareville. From her window, McSkidy can see the whole town gone dark, every house, the Gazette, the harbour, all of it. Only one building still glows: her own SOC hall, humming along on a generator with a fuel gauge she does not want to look at too closely.\n\nThe GET Bandits cut the power. They think the dark hides them. It does not.....",
+            "tags": [
+                "Wireshark",
+                "Network-Security",
+                "Packet-Analysis"
+            ],
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-15/image-7.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-15/Who%20Turned%20Out%20the%20Lights.md"
+        },
+        {
+            "id": "aoc-day16",
+            "category": "tryhackme-aoc",
+            "title": "AOC-Day 2 2026 : Footprints in the Snow",
+            "platform": "TryHackMe",
+            "date": "2026-12-16",
+            "summary": "The town of Wareville is under attack again. The GET Bandits have found a forgotten server connected to the town's network, and they are trying to break into it. McSkidy's SOC team detected hundreds of failed login attempts coming from an unknown machine, but before they could block the attacker, the system was compromised. Inside the server is valuable information about the attackers' next move. The only way to uncover whether the threat actor successfully logged into the environment is to investigate the login attempts, understand how attackers break into systems, and recover the credentials they used......",
+            "tags": [
+                "SSH",
+                "Authentication-Attacks",
+                "Brute-Force-Attack"
+            ],
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-16/image-7.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-16/Footprints%20in%20the%20Snow.md"
         }
     ]
 };
