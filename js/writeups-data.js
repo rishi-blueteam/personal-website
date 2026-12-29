@@ -405,6 +405,7 @@ window.WRITEUPS_CONFIG = {
                 "Entra-ID",
                 "Authentication-Bypass"
             ],
+            "thumbnail": "challenges/Incident%20Handling/SOC%20Simulation%20Broswer/Case%201%20-%20The%20Courier%20Said%20Yes/preview.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Incident%20Handling/SOC%20Simulation%20Broswer/Case%201%20-%20The%20Courier%20Said%20Yes/The-Courrier-Who-Said-Yes.md"
         }
     ]
