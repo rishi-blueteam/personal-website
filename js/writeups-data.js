@@ -392,6 +392,20 @@ window.WRITEUPS_CONFIG = {
             ],
             "thumbnail": "challenges/Advent_of_Cyber_2026/Day-13/image-7.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-13/Neighbourhood-Watch.md"
+        },
+        {
+            "id": "soc-browser-csy-challenge",
+            "category": "challenges",
+            "title": "The Courier Who Said, Yes!",
+            "platform": "SOC Simulator Challenge",
+            "date": "2026-12-14",
+            "summary": "22:31 UTC on Monday 14 December 2026. Courier Calum Whitlow calls the service desk: his phone buzzed with sign-in prompts again and again, and he approved one.\n\nEarlier that evening a missed-delivery text sent him to a redelivery page with Northline in its address, and he typed his work password. This is smishing; the address is a lookalike.\n\nNot long after that, the push prompts (Notifications which appear on the app for authentication if the user is legitimate or not) started for number checking (Where a number appears on the sceen of the monitor and the user has to type the same number on the app), one after another....",
+            "tags": [
+                "MFA",
+                "Entra-ID",
+                "Authentication-Bypass"
+            ],
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Incident%20Handling/SOC%20Simulation%20Broswer/Case%201%20-%20The%20Courier%20Said%20Yes/The-Courrier-Who-Said-Yes.md"
         }
     ]
 };
