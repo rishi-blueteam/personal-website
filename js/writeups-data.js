@@ -425,7 +425,7 @@ window.WRITEUPS_CONFIG = {
         },
         {
             "id": "aoc-day15",
-            "category": "challenges",
+            "category": "tryhackme-aoc",
             "title": "AoC Day 15 : Who Turned Out The Lights",
             "platform": "TryHackMe",
             "date": "2026-12-15",
@@ -441,7 +441,7 @@ window.WRITEUPS_CONFIG = {
         {
             "id": "aoc-day16",
             "category": "tryhackme-aoc",
-            "title": "AOC-Day 2 2026 : Footprints in the Snow",
+            "title": "AOC-Day 16 2026 : Footprints in the Snow",
             "platform": "TryHackMe",
             "date": "2026-12-16",
             "summary": "The town of Wareville is under attack again. The GET Bandits have found a forgotten server connected to the town's network, and they are trying to break into it. McSkidy's SOC team detected hundreds of failed login attempts coming from an unknown machine, but before they could block the attacker, the system was compromised. Inside the server is valuable information about the attackers' next move. The only way to uncover whether the threat actor successfully logged into the environment is to investigate the login attempts, understand how attackers break into systems, and recover the credentials they used......",
@@ -452,6 +452,36 @@ window.WRITEUPS_CONFIG = {
             ],
             "thumbnail": "challenges/Advent_of_Cyber_2026/Day-16/image-7.png",
             "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-16/Footprints%20in%20the%20Snow.md"
+        },
+        {
+            "id": "aoc-day17",
+            "category": "tryhackme-aoc",
+            "title": "AOC-Day 17 2026 : Unwrap the Evidence",
+            "platform": "TryHackMe",
+            "date": "2026-12-17",
+            "summary": "The lights are out across Wareville. The GET Bandits have cut the power, and McSkidy's SOC hall is running on a dying backup generator. In the dark, she manages to recover a single file the bandits left behind on a machine at the power grid, but it is damaged, and nothing will open it.\n\nThat file is the only lead. Hidden inside it is the intel McSkidy needs to strike back and switch the town's power back on. Your job, as her last line of defence, is to bring that file back to life and pull out every secret it is hiding......",
+            "tags": [
+                "File-System",
+                "NTFS",
+                "Data Extraction"
+            ],
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-17/image-12.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-17/Unwrap%20the%20Evidence.md"
+        },
+        {
+            "id": "aoc-day18",
+            "category": "tryhackme-aoc",
+            "title": "AOC-Day 18 2026 : Homemade",
+            "platform": "TryHackMe",
+            "date": "2026-12-18",
+            "summary": "You are McSkidy, working alone from your SOC hall on generator power. An EDR alert just fired for unusual outbound network activity from WAREVILLE-DSKTP-007, a workstation belonging to Marge Reeves, a control-room technician. No antivirus alerts preceded it.\n\nYour job is to walk backward through the logs, stage by stage, and reconstruct exactly what the GET Bandits did to this machine before the blackout....",
+            "tags": [
+                "LOTL",
+                "Sysmon",
+                "Windows-Event-Analysis"
+            ],
+            "thumbnail": "challenges/Advent_of_Cyber_2026/Day-18/image-6.png",
+            "readme": "https://github.com/rishi-blueteam/personal-website/blob/main/assets/writeups/challenges/Advent_of_Cyber_2026/Day-18/Homemade.md"
         }
     ]
 };
